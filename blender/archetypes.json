@@ -1,0 +1,479 @@
+{
+ "version": "0.1.0",
+ "cell_types": [
+  {
+   "id": 0,
+   "key": "protocyte",
+   "name": "Protocyte",
+   "role": "Undifferentiated generalist: weak photosynthesis, swimming and feeding",
+   "analogue": "Chlamydomonas-like ancestral unicell",
+   "photo": 0.15,
+   "motor": 0.32,
+   "feed": 0.32,
+   "sense": 0.0,
+   "defense": 0.0,
+   "storage": 0.0,
+   "upkeep": 1.0,
+   "color": "#e8c48a"
+  },
+  {
+   "id": 1,
+   "key": "photocyte",
+   "name": "Photocyte",
+   "role": "Photosynthesis: fixes dissolved nutrients into biomass using light",
+   "analogue": "Chloroplast-rich somatic cell (Volvox)",
+   "photo": 1.0,
+   "motor": 0.0,
+   "feed": 0.0,
+   "sense": 0.0,
+   "defense": 0.0,
+   "storage": 0.0,
+   "upkeep": 0.6,
+   "color": "#5fd16b"
+  },
+  {
+   "id": 2,
+   "key": "flagellocyte",
+   "name": "Flagellocyte",
+   "role": "Locomotion: beats a flagellum to swim at low Reynolds number",
+   "analogue": "Flagellated somatic cell / choanocyte",
+   "photo": 0.0,
+   "motor": 1.0,
+   "feed": 0.0,
+   "sense": 0.0,
+   "defense": 0.0,
+   "storage": 0.0,
+   "upkeep": 1.1,
+   "color": "#4fd1c5"
+  },
+  {
+   "id": 3,
+   "key": "phagocyte",
+   "name": "Phagocyte",
+   "role": "Feeding: engulfs food particles and bites other organisms",
+   "analogue": "Cytostome / phagocytic cell",
+   "photo": 0.0,
+   "motor": 0.0,
+   "feed": 1.0,
+   "sense": 0.0,
+   "defense": 0.0,
+   "storage": 0.0,
+   "upkeep": 1.0,
+   "color": "#ff6fa3"
+  },
+  {
+   "id": 4,
+   "key": "oculocyte",
+   "name": "Oculocyte",
+   "role": "Sensing: eyespot and chemoreceptors extend perception range",
+   "analogue": "Euglena stigma (eyespot) + chemoreceptors",
+   "photo": 0.0,
+   "motor": 0.0,
+   "feed": 0.0,
+   "sense": 1.0,
+   "defense": 0.0,
+   "storage": 0.0,
+   "upkeep": 1.3,
+   "color": "#6aa8ff"
+  },
+  {
+   "id": 5,
+   "key": "spinocyte",
+   "name": "Spinocyte",
+   "role": "Defence: spines damage attackers and blunt predation",
+   "analogue": "Spines / extrusomes (e.g. trichocysts)",
+   "photo": 0.0,
+   "motor": 0.0,
+   "feed": 0.0,
+   "sense": 0.0,
+   "defense": 1.0,
+   "storage": 0.0,
+   "upkeep": 1.25,
+   "color": "#b07cff"
+  },
+  {
+   "id": 6,
+   "key": "lipocyte",
+   "name": "Lipocyte",
+   "role": "Storage: lipid droplets enlarge the energy reserve",
+   "analogue": "Lipid-storing cell (adipocyte analogue)",
+   "photo": 0.0,
+   "motor": 0.0,
+   "feed": 0.0,
+   "sense": 0.0,
+   "defense": 0.0,
+   "storage": 1.0,
+   "upkeep": 0.45,
+   "color": "#ffd166"
+  }
+ ],
+ "archetypes": [
+  {
+   "key": "luca",
+   "name": "Protomonas primordialis",
+   "role": "ancestor",
+   "description": "A single undifferentiated protocyte, the last universal common ancestor of this world.",
+   "traits": {
+    "size": 1.0,
+    "hue": 0.1,
+    "diet": 0.25,
+    "repro_threshold": 0.65,
+    "offspring_investment": 0.45,
+    "lifespan": 8000.0,
+    "mutation_rate": 0.03,
+    "mutation_size": 0.12,
+    "clock_freq": 2.0,
+    "growth_reserve": 0.15
+   },
+   "cells": [
+    {
+     "type": 0,
+     "hex": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "key": "volvocella",
+   "name": "Chlorosphaera volvocella",
+   "role": "autotroph",
+   "description": "A swimming green colony: photocytes around an anterior eyespot, one flagellum, phototaxis towards bright water. Modelled loosely on Gonium/Pandorina.",
+   "traits": {
+    "size": 1.0,
+    "hue": 0.33,
+    "diet": 0.08,
+    "repro_threshold": 0.6,
+    "offspring_investment": 0.35,
+    "lifespan": 15000.0,
+    "mutation_rate": 0.03,
+    "mutation_size": 0.12,
+    "clock_freq": 2.0,
+    "growth_reserve": 0.1
+   },
+   "cells": [
+    {
+     "type": 1,
+     "hex": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": 4,
+     "hex": [
+      1,
+      0
+     ]
+    },
+    {
+     "type": 1,
+     "hex": [
+      0,
+      1
+     ]
+    },
+    {
+     "type": 1,
+     "hex": [
+      -1,
+      1
+     ]
+    },
+    {
+     "type": 2,
+     "hex": [
+      -1,
+      0
+     ]
+    },
+    {
+     "type": 1,
+     "hex": [
+      0,
+      -1
+     ]
+    },
+    {
+     "type": 1,
+     "hex": [
+      1,
+      -1
+     ]
+    }
+   ]
+  },
+  {
+   "key": "chlorococcus",
+   "name": "Chlorococcus sessilis",
+   "role": "autotroph",
+   "description": "A sessile producer: three photocytes and a lipid store. It cannot swim and waits for the light.",
+   "traits": {
+    "size": 1.1,
+    "hue": 0.27,
+    "diet": 0.05,
+    "repro_threshold": 0.6,
+    "offspring_investment": 0.35,
+    "lifespan": 14000.0,
+    "mutation_rate": 0.03,
+    "mutation_size": 0.12,
+    "clock_freq": 2.0,
+    "growth_reserve": 0.1
+   },
+   "cells": [
+    {
+     "type": 1,
+     "hex": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": 1,
+     "hex": [
+      1,
+      0
+     ]
+    },
+    {
+     "type": 1,
+     "hex": [
+      0,
+      1
+     ]
+    },
+    {
+     "type": 6,
+     "hex": [
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "key": "grazer",
+   "name": "Phagococcus herbivorus",
+   "role": "herbivore",
+   "description": "A grazer with a frontal mouth, a trailing flagellum and an eyespot. It flees carnivores.",
+   "traits": {
+    "size": 0.9,
+    "hue": 0.52,
+    "diet": 0.08,
+    "repro_threshold": 0.55,
+    "offspring_investment": 0.35,
+    "lifespan": 11000.0,
+    "mutation_rate": 0.03,
+    "mutation_size": 0.12,
+    "clock_freq": 2.0,
+    "growth_reserve": 0.15
+   },
+   "cells": [
+    {
+     "type": 6,
+     "hex": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": 3,
+     "hex": [
+      1,
+      0
+     ]
+    },
+    {
+     "type": 2,
+     "hex": [
+      -1,
+      0
+     ]
+    },
+    {
+     "type": 4,
+     "hex": [
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "key": "spinoid",
+   "name": "Spinosphaera armata",
+   "role": "omnivore",
+   "description": "A defended mixotroph: spines on both flanks, a mouth and a photocyte.",
+   "traits": {
+    "size": 0.95,
+    "hue": 0.75,
+    "diet": 0.3,
+    "repro_threshold": 0.65,
+    "offspring_investment": 0.45,
+    "lifespan": 12000.0,
+    "mutation_rate": 0.03,
+    "mutation_size": 0.12,
+    "clock_freq": 2.0,
+    "growth_reserve": 0.15
+   },
+   "cells": [
+    {
+     "type": 0,
+     "hex": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": 3,
+     "hex": [
+      1,
+      0
+     ]
+    },
+    {
+     "type": 2,
+     "hex": [
+      -1,
+      0
+     ]
+    },
+    {
+     "type": 5,
+     "hex": [
+      0,
+      1
+     ]
+    },
+    {
+     "type": 5,
+     "hex": [
+      1,
+      -1
+     ]
+    },
+    {
+     "type": 1,
+     "hex": [
+      -1,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hunter",
+   "name": "Phagosphaera venatrix",
+   "role": "carnivore",
+   "description": "A predator: two mouths, two flagella and an eyespot. It pursues and bites non-kin.",
+   "traits": {
+    "size": 1.05,
+    "hue": 0.97,
+    "diet": 0.88,
+    "repro_threshold": 0.7,
+    "offspring_investment": 0.45,
+    "lifespan": 14000.0,
+    "mutation_rate": 0.03,
+    "mutation_size": 0.12,
+    "clock_freq": 2.0,
+    "growth_reserve": 0.15
+   },
+   "cells": [
+    {
+     "type": 6,
+     "hex": [
+      0,
+      0
+     ]
+    },
+    {
+     "type": 3,
+     "hex": [
+      1,
+      0
+     ]
+    },
+    {
+     "type": 3,
+     "hex": [
+      0,
+      1
+     ]
+    },
+    {
+     "type": 2,
+     "hex": [
+      -1,
+      0
+     ]
+    },
+    {
+     "type": 2,
+     "hex": [
+      0,
+      -1
+     ]
+    },
+    {
+     "type": 4,
+     "hex": [
+      1,
+      -1
+     ]
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "ecosystem": [
+   {
+    "key": "luca",
+    "share": 0.36
+   },
+   {
+    "key": "volvocella",
+    "share": 0.15
+   },
+   {
+    "key": "chlorococcus",
+    "share": 0.14
+   },
+   {
+    "key": "grazer",
+    "share": 0.2
+   },
+   {
+    "key": "spinoid",
+    "share": 0.08
+   },
+   {
+    "key": "hunter",
+    "share": 0.07
+   }
+  ],
+  "primordial": [
+   {
+    "key": "luca",
+    "share": 1.0
+   }
+  ],
+  "predator_prey": [
+   {
+    "key": "grazer",
+    "share": 0.6
+   },
+   {
+    "key": "chlorococcus",
+    "share": 0.2
+   },
+   {
+    "key": "hunter",
+    "share": 0.2
+   }
+  ]
+ },
+ "max_cells": 12,
+ "n_traits": 10,
+ "cell_spacing": 1.84
+}

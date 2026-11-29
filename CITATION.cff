@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use Lifesynth Cell in research or teaching, please cite it as below."
+title: "Lifesynth Cell: an open, biology-grounded artificial-life laboratory"
+type: software
+authors:
+  - name: "Lifesynth Cell contributors"
+version: 0.1.0
+date-released: 2026-11-23
+license: MIT
+repository-code: "https://github.com/vishalbhoir18/lifesynth-cell"
+url: "https://vishalbhoir18.github.io/lifesynth-cell/"
+abstract: >-
+  Lifesynth Cell is an open-source artificial-life simulation in which organisms built from
+  differentiated cells develop from body-plan genomes, sense and act through evolving recurrent
+  neural networks, and evolve in a closed, matter-conserving ecosystem. Its rules follow
+  established biology (Kleiber scaling, Michaelis-Menten uptake, Q10, Gompertz ageing,
+  low-Reynolds-number locomotion, predator-prey dynamics, speciation). It includes a Lenia and
+  Game of Life lab, a Python backend and a Three.js frontend with Blender-modelled organisms.
+keywords:
+  - artificial life
+  - evolution of multicellularity
+  - agent-based model
+  - cellular automata
+  - Lenia
+  - neuroevolution
+  - science education

@@ -1,0 +1,6 @@
+# No recombination. Fisher-Muller: sex should speed up adaptation by combining beneficial mutations.
+# Compare the rate of speciation and trait change with baseline.toml.
+[world]
+seed = 7
+preset = "ecosystem"
+sexual_reproduction = false

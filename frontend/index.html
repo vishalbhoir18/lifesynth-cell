@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Lifesynth Cell: an open artificial-life lab. Watch multicellular organisms evolve under biological rules, in 3D, and edit their genes." />
+    <title>Lifesynth Cell · artificial life observatory</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%230b2a3a' stroke='%234fd1c5' stroke-width='4'/%3E%3Ccircle cx='26' cy='28' r='9' fill='%235fd16b'/%3E%3Ccircle cx='40' cy='38' r='6' fill='%23ff6fa3'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="3D view of the petri dish"></canvas>
+
+    <header id="topbar">
+      <div class="brand" data-tip="Lifesynth Cell: a virtual petri dish where life evolves under the rules of biology.">
+        <div class="logo"><span></span></div>
+        <div>
+          <h1>Lifesynth Cell</h1>
+          <p>an open artificial-life lab</p>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="Sections">
+        <button data-tab="ecosystem" class="active" data-tip="The living dish: watch evolution happen (key 1)"><i data-icon="petri"></i><span>Ecosystem</span></button>
+        <button data-tab="genelab" data-tip="Edit genes and follow genome → transcriptome → proteome → metabolome (key 2)"><i data-icon="dna"></i><span>Gene Lab</span></button>
+        <button data-tab="lab" data-tip="Life-like patterns from simple rules: Lenia and Game of Life (key 3)"><i data-icon="grid"></i><span>CA Lab</span></button>
+        <button data-tab="tree" data-tip="The family tree of every species that has evolved (key 4)"><i data-icon="tree"></i><span>Phylogeny</span></button>
+        <button data-tab="about" data-tip="The biology behind every rule, with references (key 5)"><i data-icon="book"></i><span>Biology</span></button>
+      </nav>
+      <div class="clock" id="clock">
+        <span class="status" id="status" data-tip="Connection to the simulation"></span>
+        <span id="engine-badge" class="badge hidden" data-tip="The Python engine is running inside your browser (Pyodide)">in-browser</span>
+        <span class="daychip" data-tip="Simulated time. One day is a full light–dark cycle; plants only photosynthesise in light.">
+          <span id="day-icon" class="ico-wrap"></span><span id="clock-day">Day –</span>
+          <span class="dayring"><i id="day-progress"></i></span>
+        </span>
+        <span id="clock-tps" class="muted" data-tip="Simulation steps (ticks) per second"></span>
+      </div>
+      <div class="transport" id="transport">
+        <button id="btn-play" class="icon-btn" aria-label="Pause or resume" data-tip="Pause / resume time (Space)"><i data-icon="pause"></i></button>
+        <button id="btn-step" class="icon-btn" aria-label="Step" data-tip="Advance a single step"><i data-icon="step"></i></button>
+        <label class="speed" data-tip="Simulation speed. Evolution takes many generations, so try 8× or 16×.">
+          <i data-icon="gauge"></i>
+          <select id="sel-speed" aria-label="Simulation speed">
+            <option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option>
+            <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+            <option value="16">16×</option><option value="0">max</option>
+          </select>
+        </label>
+        <button id="btn-settings" class="icon-btn" aria-label="World settings" data-tip="World settings: light, temperature, mutation rate… and restart"><i data-icon="sliders"></i></button>
+        <div class="help-wrap">
+          <button id="btn-help" class="icon-btn accent" aria-label="Help" aria-haspopup="menu" data-tip="Help, tours and shortcuts (H)"><i data-icon="help"></i></button>
+          <div id="help-menu" class="menu hidden" role="menu">
+            <button data-help="welcome" role="menuitem"><i data-icon="sparkle"></i>What is this project?</button>
+            <button data-help="tour" role="menuitem"><i data-icon="route"></i>Guided tour of the dish</button>
+            <button data-help="genelab-tour" role="menuitem"><i data-icon="dna"></i>Guided tour of the Gene Lab</button>
+            <button data-help="shortcuts" role="menuitem"><i data-icon="keyboard"></i>Keyboard &amp; mouse</button>
+            <button data-help="tips" role="menuitem"><i data-icon="bulb"></i><span id="tips-toggle-label">Turn tips off</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <aside id="left" class="panel" aria-label="Ecosystem statistics">
+      <section class="narrator" id="narrator-card">
+        <h3><i data-icon="sparkle"></i>What's happening now</h3>
+        <p id="narrator">The dish is waking up…</p>
+      </section>
+      <section class="cards" id="cards"></section>
+      <section>
+        <h3>Food web <small>organisms by ecological role</small>
+          <button class="info" data-tip="Producers make food from light. Herbivores eat algae; carnivores hunt other organisms. Watch for predator–prey cycles, where predators peak just after their prey."><i data-icon="info"></i></button></h3>
+        <canvas class="chart" id="chart-roles"></canvas>
+      </section>
+      <section>
+        <h3>Biodiversity &amp; complexity
+          <button class="info" data-tip="Purple: number of living species. Yellow: average cells per organism. Orange: the largest body. Rising lines mean evolution is producing new species and bigger multicellular bodies."><i data-icon="info"></i></button></h3>
+        <canvas class="chart" id="chart-diversity"></canvas>
+      </section>
+      <section>
+        <h3>Where the matter is <small>closed nutrient cycle</small>
+          <button class="info" data-tip="The dish is closed: matter is never created or destroyed. It moves between dissolved nutrients, algae, dead organic matter (detritus) and living organisms. Only light enters from outside."><i data-icon="info"></i></button></h3>
+        <canvas class="chart" id="chart-biomass"></canvas>
+      </section>
+      <section>
+        <h3>Cell types in the dish <small>division of labour</small>
+          <button class="info" data-tip="Share of every cell type across all organisms. Specialised cells (photosynthesis, swimming, eating…) replacing the generalist protocyte is the division of labour evolving."><i data-icon="info"></i></button></h3>
+        <canvas class="chart" id="chart-celltypes"></canvas>
+      </section>
+      <section id="events" aria-label="Evolution log">
+        <h3><i data-icon="flag"></i>Evolution log
+          <button class="info" data-tip="Milestones as they happen: new species, extinctions, record body sizes, the first hunt."><i data-icon="info"></i></button></h3>
+        <ol id="event-list"><li class="empty">Milestones will appear here as evolution unfolds. Speed up time to see them sooner.</li></ol>
+      </section>
+    </aside>
+
+    <aside id="right" class="panel hidden" aria-label="Organism inspector">
+      <div id="inspector"></div>
+    </aside>
+
+    <div id="toolbar" class="panel" aria-label="Dish tools">
+      <div class="group" id="tools">
+        <span class="group-label">Click in the dish to</span>
+        <button data-tool="inspect" class="active" data-tip="Inspect: click any organism to see its genome, body plan and live brain"><i data-icon="search"></i>inspect</button>
+        <button data-tool="algae" data-tip="Add algae: click to drop food for herbivores"><i data-icon="leaf"></i>add algae</button>
+        <button data-tool="meat" data-tip="Add detritus: click to drop dead organic matter for carnivores and decomposers"><i data-icon="blob"></i>add detritus</button>
+        <span class="spawn"><button data-tool="organism" data-tip="Introduce organisms: click to release 3 of the species chosen on the right"><i data-icon="cellplus"></i>introduce</button>
+          <select id="sel-archetype" aria-label="Organism to introduce"></select></span>
+      </div>
+      <div class="group">
+        <span class="group-label">Show</span>
+        <label class="chip" data-tip="Dissolved nutrients, shown as teal glow on the dish floor"><input type="checkbox" id="ov-nutrients" checked /> nutrients</label>
+        <label class="chip" data-tip="Sunlight, shown as warm shimmering patches. Bright patches drift slowly."><input type="checkbox" id="ov-light" checked /> light</label>
+        <label class="chip" data-tip="Chemical signals released by organisms (magenta)"><input type="checkbox" id="ov-pheromone" /> signals</label>
+        <span class="group-label">Colour by</span>
+        <select id="sel-color" aria-label="Colour organisms by" data-tip="What the glowing cell membranes show">
+          <option value="type">cell type</option>
+          <option value="lineage">family (lineage)</option>
+          <option value="energy">energy level</option>
+          <option value="strain">engineered strain</option>
+        </select>
+        <button id="btn-topview" data-tip="Look straight down at the dish (T)"><i data-icon="topview"></i>top view</button>
+      </div>
+    </div>
+
+    <section id="legend" class="panel" aria-label="Legend">
+      <button class="legend-head" id="legend-toggle" aria-expanded="true"><i data-icon="layers"></i>Legend <i class="chev" data-icon="chevron"></i></button>
+      <div class="legend-body" id="legend-body"></div>
+    </section>
+
+    <div id="labbar" class="panel hidden">
+      <div class="group">
+        <span class="group-label">Rule</span>
+        <select id="lab-mode" data-tip="Lenia: smooth, continuous rules. Game of Life: classic on/off cells."><option value="lenia">Lenia</option><option value="life">Game of Life</option></select>
+        <select id="lab-preset" data-tip="Starting pattern"></select>
+        <button id="lab-reset" data-tip="Start the pattern again"><i data-icon="restart"></i>reset</button>
+        <button id="lab-play" class="icon-btn" data-tip="Pause / resume"><i data-icon="pause"></i></button>
+        <label data-tip="Steps per frame">speed <input type="range" id="lab-speed" min="1" max="12" value="2" /></label>
+      </div>
+      <div class="group" id="lab-params">
+        <label data-tip="μ: the neighbourhood density at which cells grow best">μ <input type="range" id="lab-mu" min="0.10" max="0.30" step="0.001" value="0.15" /><output id="lab-mu-v">0.150</output></label>
+        <label data-tip="σ: how tolerant growth is around μ. Small changes can kill or explode a creature.">σ <input type="range" id="lab-sigma" min="0.005" max="0.040" step="0.0005" value="0.015" /><output id="lab-sigma-v">0.0150</output></label>
+      </div>
+      <div class="group muted" id="lab-info">Click the surface to seed a creature</div>
+    </div>
+
+    <div id="settings" class="drawer hidden" aria-label="World settings">
+      <div class="drawer-head">
+        <h2><i data-icon="sliders"></i>World settings</h2>
+        <button class="close" data-close="settings" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <div class="drawer-actions">
+        <p class="muted small">Changes apply instantly to the running world. Hover any setting to learn what it means.</p>
+        <label>Restart as <select id="sel-preset">
+          <option value="ecosystem">full ecosystem</option><option value="primordial">primordial (single ancestor only)</option>
+          <option value="predator_prey">predator–prey</option></select></label>
+        <label data-tip="Same seed + same settings = the same history">seed <input type="number" id="inp-seed" value="7" /></label>
+        <button id="btn-reset" class="primary"><i data-icon="restart"></i>restart world</button>
+        <button id="btn-pulse" data-tip="Add dissolved nutrients (a eutrophication experiment)"><i data-icon="plus"></i>nutrient pulse</button>
+        <button id="btn-snapshot" data-tip="Download the whole world as a reproducible snapshot (.npz)"><i data-icon="download"></i>snapshot</button>
+      </div>
+      <div id="params"></div>
+    </div>
+
+    <div id="overlay" class="overlay hidden"></div>
+    <div id="genelab" class="overlay genelab hidden"></div>
+
+    <div id="hover-card" class="hover-card hidden" role="status"></div>
+    <div id="toasts" aria-live="polite"></div>
+    <div id="coach" class="coach hidden" role="status"></div>
+    <div id="tip" class="tip hidden" role="tooltip"></div>
+    <div id="modal" class="modal-layer hidden"></div>
+    <div id="tour-layer" class="tour-layer hidden"></div>
+
+    <div id="connect" class="connect">
+      <div class="connect-card">
+        <div class="logo big"><span></span></div>
+        <h2>Connecting to the dish…</h2>
+        <p id="connect-msg">Looking for a Lifesynth Cell server.</p>
+        <div id="connect-choice" class="hidden">
+          <button id="btn-browser-engine" class="primary">▶ Run the engine in your browser</button>
+          <p class="muted small">Runs the real Python engine with Pyodide (WebAssembly). The first visit downloads
+            Python, NumPy and SciPy (about 30 MB, cached afterwards). For bigger and faster worlds, run the server:</p>
+          <pre>pip install -e backend
+lifesynth serve           # then open http://localhost:8000</pre>
+        </div>
+      </div>
+    </div>
+
+    <div id="tooltip" class="tooltip hidden"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+
+# Simulation output
+runs/
+*.npz
+!tests/data/*.npz
+
+# Blender autosaves
+*.blend1
+*.blend2
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local agent settings
+.claude/
+frontend/public/engine/
+
+# Launch video project and renders (kept out of the repository)
+launch-video/
+
+# Crash dumps from Git for Windows tools
+*.stackdump

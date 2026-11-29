@@ -1,0 +1,25 @@
+name: 📊 Experiment report
+description: Share the results of a run, whether surprising, beautiful or broken
+labels: ["experiment"]
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Question / hypothesis
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: The config (TOML) or command line, seed(s), number of ticks, version.
+      render: toml
+  - type: textarea
+    id: results
+    attributes:
+      label: Results
+      description: Plots from history.csv, the phylogeny, screenshots. Attach the snapshot if useful.
+  - type: textarea
+    id: interpretation
+    attributes:
+      label: Interpretation

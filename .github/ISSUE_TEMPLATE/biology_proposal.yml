@@ -1,0 +1,43 @@
+name: 🧬 Biology proposal
+description: Propose a new biological mechanism, or challenge an existing assumption
+labels: ["biology", "proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Proposals are how the model gets more truthful. Code is optional:
+        a clear mechanism with evidence is a valuable contribution on its own.
+  - type: input
+    id: principle
+    attributes:
+      label: Property of life / phenomenon
+      placeholder: e.g. germ–soma differentiation, quorum sensing, endosymbiosis
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What the simulation does now
+      description: Link the relevant section of docs/biology.md or the code.
+  - type: textarea
+    id: biology
+    attributes:
+      label: What biology says
+      description: The mechanism, with references (DOI or links). Quantitative data is a bonus.
+    validations:
+      required: true
+  - type: textarea
+    id: model
+    attributes:
+      label: How it could be modelled
+      description: Equations, new genes, senses or parameters, and the expected cost or benefit trade-offs.
+  - type: textarea
+    id: test
+    attributes:
+      label: How we would know it works
+      description: A prediction an experiment can check (e.g. "with X enabled, mean cells per organism rises faster").
+  - type: dropdown
+    id: help
+    attributes:
+      label: Can you help implement it?
+      options: ["Yes, I'll open a PR", "I can advise on the biology", "No, just proposing"]

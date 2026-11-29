@@ -1,0 +1,7 @@
+# Hypothesis (Boraas et al. 1998): predation selects for larger, colonial prey because predators are
+# gape-limited. Turning the size refuge off should slow the evolution of multicellularity.
+# Compare against an identical run with size_refuge = true (same seeds).
+[world]
+seed = 11
+preset = "primordial"
+size_refuge = false

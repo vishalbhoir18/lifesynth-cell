@@ -1,0 +1,6 @@
+# +10 C. With Q10 = 2 every metabolic bill doubles. Prediction: smaller bodies, shorter
+# food chains, fewer carnivores (metabolic theory of ecology).
+[world]
+seed = 7
+preset = "ecosystem"
+temperature = 30.0

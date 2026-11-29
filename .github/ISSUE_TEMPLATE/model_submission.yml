@@ -1,0 +1,28 @@
+name: 🎨 3D model / art
+description: Propose or submit a new or improved Blender model
+labels: ["blender", "art"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Which model?
+      placeholder: e.g. oculocyte, a new cell type, the petri dish
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Biological reference
+      description: Micrographs or diagrams of the real structure (with sources and licences).
+  - type: textarea
+    id: preview
+    attributes:
+      label: Preview
+      description: Paste a render. Remember that models must be procedural (blender/build_models.py) and follow the naming conventions in blender/README.md.
+  - type: checkboxes
+    id: license
+    attributes:
+      label: Licence
+      options:
+        - label: I agree to license my model under CC BY 4.0 (see LICENSE-ASSETS.md)
+          required: true

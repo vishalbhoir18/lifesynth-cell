@@ -1,0 +1,6 @@
+# Double the matter in the dish. Rosenzweig's "paradox of enrichment" predicts larger
+# predator-prey oscillations and more extinctions.
+[world]
+seed = 7
+preset = "ecosystem"
+total_biomass = 24000.0

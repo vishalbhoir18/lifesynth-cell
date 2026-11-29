@@ -1,0 +1,20 @@
+name: ✨ Feature request
+description: An idea for the engine, the 3D observatory or the tooling
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: Who benefits? Researchers, students, artists, visitors?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Engine (Python), Frontend (Three.js), Blender models, Docs / education, Tooling / CI]

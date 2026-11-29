@@ -1,0 +1,21 @@
+{
+  "name": "lifesynth-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "3D observatory for the Lifesynth Cell artificial-life simulation (Three.js)",
+  "scripts": {
+    "predev": "node scripts/bundle-engine.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/bundle-engine.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "bundle-engine": "node scripts/bundle-engine.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

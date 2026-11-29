@@ -1,0 +1,22 @@
+name: 🐛 Bug report
+description: Something crashes, looks wrong, or breaks conservation of matter
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include screenshots, console errors, or the traceback.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: Seed, preset or config, and steps. A snapshot (.npz) is ideal.
+      placeholder: lifesynth serve --seed 7 --preset primordial, then ...
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: OS, Python version, browser, GPU

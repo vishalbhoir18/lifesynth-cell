@@ -1,0 +1,6 @@
+# Only the single-celled ancestor (LUCA). Question: how fast do photosynthetic unicells and
+# multicellular colonies evolve? Track mean_cells, max_cells and cell_types in history.csv.
+[world]
+seed = 11
+preset = "primordial"
+mutation_scale = 1.2

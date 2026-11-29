@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/),
+and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+### Added
+- **Gene Lab**: an interactive systems-biology virtual cell (`lifesynth.vcell`).
+  - 16 genes with real-world analogues and 5 transcription factors (light, nutrients, carbon, ppGpp, ROS).
+  - Ribosome-limited proteome allocation and Michaelis–Menten metabolism with feedback inhibition.
+  - Edits: knock-outs, promoter tuning, RNAi, *cis*-regulatory site deletion, and codon-level DNA editing with
+    HGVS-style mutation reports (silent, missense, nonsense, frameshift, start-loss).
+  - Perturbations, including three drugs with a dose slider.
+  - Transcriptome, proteome, metabolome and fluxome log₂ fold changes; time courses; CSV export;
+    13 classroom presets.
+- Engineered strains can be released into the dish with unmodified controls (competition assay). Their
+  molecular phenotype becomes organism physiology through six inherited multipliers, and the strain is tracked
+  in history, snapshots, the inspector and a new *colour: engineered strain* mode.
+- `docs/systems-biology.md`: model description, classroom exercises and references.
+- **User experience**:
+  - a first-visit welcome screen with five starting paths;
+  - guided tours of the dish (10 steps) and the Gene Lab (9 steps);
+  - a live plain-language narrator ("What's happening now");
+  - hover cards that identify organisms and food;
+  - a collapsible legend;
+  - tooltips on every control and chart;
+  - milestone notifications (new species, extinctions, records);
+  - seven contextual tips that can be switched off;
+  - a help menu and keyboard guide (1–5, Space, T, F, H, ?);
+  - a Gene Lab four-step workflow guide and a layer-by-layer "What happened?" explanation;
+  - a consistent SVG icon set, focus outlines and reduced-motion support.
+
+## [0.1.0] - 2026-11-23
+### Added
+- Simulation engine (`lifesynth`): closed nutrient cycle, light with day/night and drifting patches,
+  diffusion, seven cell types, body-plan development, recurrent neural brains, feeding, predation with
+  a size refuge, spines, Kleiber/Q10 metabolism, Gompertz–Makeham ageing, asexual and sexual
+  reproduction, mutation with evolvable rates, gene duplication, speciation with binomial names, phylogeny.
+- World presets: `ecosystem`, `primordial` (LUCA only), `predator_prey`.
+- CA Lab: Lenia (*Orbium*) and Conway's Game of Life.
+- FastAPI server with WebSocket binary streaming, REST API, read-only mode and snapshots.
+- CLI: `lifesynth serve | run | bench | export-archetypes`.
+- Blender procedural model pipeline (7 cell types, algae, detritus, petri dish) and preview renders.
+- Three.js observatory: instanced cells with membrane and flagellum shaders, nutrient, light and
+  pheromone fields, charts, inspector with a live brain, phylogeny, evolution log, CA Lab, Biology tab.
+- In-browser mode: the same Python engine runs in a Web Worker via Pyodide (`?engine=browser`, or
+  automatically offered when no server is reachable, e.g. on GitHub Pages).
+- Tests (30), CI, GitHub Pages workflow, Docker image, community docs.
