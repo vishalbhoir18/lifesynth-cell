@@ -4,7 +4,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-11-30
+First public release.
+
 ### Added
+- Simulation engine (`lifesynth`): closed nutrient cycle, light with day/night and drifting patches,
+  diffusion, seven cell types, body-plan development, recurrent neural brains, feeding, predation with
+  a size refuge, spines, Kleiber/Q10 metabolism, Gompertz–Makeham ageing, asexual and sexual
+  reproduction, mutation with evolvable rates, gene duplication, speciation with binomial names, phylogeny.
+- World presets: `ecosystem`, `primordial` (LUCA only), `predator_prey`.
+- CA Lab: Lenia (*Orbium*) and Conway's Game of Life.
 - **Gene Lab**: an interactive systems-biology virtual cell (`lifesynth.vcell`).
   - 16 genes with real-world analogues and 5 transcription factors (light, nutrients, carbon, ppGpp, ROS).
   - Ribosome-limited proteome allocation and Michaelis–Menten metabolism with feedback inhibition.
@@ -15,8 +25,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
     13 classroom presets.
 - Engineered strains can be released into the dish with unmodified controls (competition assay). Their
   molecular phenotype becomes organism physiology through six inherited multipliers, and the strain is tracked
-  in history, snapshots, the inspector and a new *colour: engineered strain* mode.
-- `docs/systems-biology.md`: model description, classroom exercises and references.
+  in history, snapshots, the inspector and a *colour: engineered strain* mode.
+- FastAPI server with WebSocket binary streaming, REST API, read-only mode and snapshots.
+- CLI: `lifesynth serve | run | bench | export-archetypes`.
+- Blender procedural model pipeline (7 cell types, algae, detritus, petri dish) and preview renders.
+- Three.js observatory: instanced cells with membrane and flagellum shaders, nutrient, light and
+  pheromone fields, charts, inspector with a live brain, phylogeny, evolution log, CA Lab, Biology tab.
+- In-browser mode: the same Python engine runs in a Web Worker via Pyodide (`?engine=browser`, or
+  automatically offered when no server is reachable, e.g. on GitHub Pages).
 - **User experience**:
   - a first-visit welcome screen with five starting paths;
   - guided tours of the dish (10 steps) and the Gene Lab (9 steps);
@@ -29,20 +45,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
   - a help menu and keyboard guide (1–5, Space, T, F, H, ?);
   - a Gene Lab four-step workflow guide and a layer-by-layer "What happened?" explanation;
   - a consistent SVG icon set, focus outlines and reduced-motion support.
+- `docs/systems-biology.md`: model description, classroom exercises and references.
+- Tests (41), CI, GitHub Pages workflow, Docker image, community docs.
 
-## [0.1.0] - 2026-11-23
-### Added
-- Simulation engine (`lifesynth`): closed nutrient cycle, light with day/night and drifting patches,
-  diffusion, seven cell types, body-plan development, recurrent neural brains, feeding, predation with
-  a size refuge, spines, Kleiber/Q10 metabolism, Gompertz–Makeham ageing, asexual and sexual
-  reproduction, mutation with evolvable rates, gene duplication, speciation with binomial names, phylogeny.
-- World presets: `ecosystem`, `primordial` (LUCA only), `predator_prey`.
-- CA Lab: Lenia (*Orbium*) and Conway's Game of Life.
-- FastAPI server with WebSocket binary streaming, REST API, read-only mode and snapshots.
-- CLI: `lifesynth serve | run | bench | export-archetypes`.
-- Blender procedural model pipeline (7 cell types, algae, detritus, petri dish) and preview renders.
-- Three.js observatory: instanced cells with membrane and flagellum shaders, nutrient, light and
-  pheromone fields, charts, inspector with a live brain, phylogeny, evolution log, CA Lab, Biology tab.
-- In-browser mode: the same Python engine runs in a Web Worker via Pyodide (`?engine=browser`, or
-  automatically offered when no server is reachable, e.g. on GitHub Pages).
-- Tests (30), CI, GitHub Pages workflow, Docker image, community docs.
+[Unreleased]: https://github.com/vishalbhoir18/lifesynth-cell/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/vishalbhoir18/lifesynth-cell/releases/tag/v0.1.0

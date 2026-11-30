@@ -3,9 +3,10 @@ message: "If you use Lifesynth Cell in research or teaching, please cite it as b
 title: "Lifesynth Cell: an open, biology-grounded artificial-life laboratory"
 type: software
 authors:
-  - name: "Lifesynth Cell contributors"
+  - given-names: Vishal
+    family-names: Bhoir
 version: 0.1.0
-date-released: 2026-11-23
+date-released: 2026-11-30
 license: MIT
 repository-code: "https://github.com/vishalbhoir18/lifesynth-cell"
 url: "https://vishalbhoir18.github.io/lifesynth-cell/"
@@ -14,10 +15,14 @@ abstract: >-
   differentiated cells develop from body-plan genomes, sense and act through evolving recurrent
   neural networks, and evolve in a closed, matter-conserving ecosystem. Its rules follow
   established biology (Kleiber scaling, Michaelis-Menten uptake, Q10, Gompertz ageing,
-  low-Reynolds-number locomotion, predator-prey dynamics, speciation). It includes a Lenia and
-  Game of Life lab, a Python backend and a Three.js frontend with Blender-modelled organisms.
+  low-Reynolds-number locomotion, predator-prey dynamics, speciation). It includes a Gene Lab, a
+  16-gene virtual cell for systems-biology experiments (gene regulation, proteome allocation and
+  metabolism) whose engineered strains can be released into the dish; a Lenia and Game of Life
+  lab; and a Python backend with a Three.js frontend showing Blender-modelled organisms. The same
+  Python engine also runs in the web browser through Pyodide, with nothing to install.
 keywords:
   - artificial life
+  - systems biology
   - evolution of multicellularity
   - agent-based model
   - cellular automata
