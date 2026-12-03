@@ -8,6 +8,7 @@ Watch single-celled ancestors evolve into multicellular organisms, in 3D, in you
 **[▶ Try it in your browser](https://vishalbhoir18.github.io/lifesynth-cell/)** (nothing to install)
 
 [![CI](https://github.com/vishalbhoir18/lifesynth-cell/actions/workflows/ci.yml/badge.svg)](https://github.com/vishalbhoir18/lifesynth-cell/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24680214.svg)](https://doi.org/10.5281/zenodo.24680214)
 [![License: MIT](https://img.shields.io/badge/code-MIT-4fd1c5.svg)](LICENSE)
 [![Assets: CC BY 4.0](https://img.shields.io/badge/models-CC%20BY%204.0-5fd16b.svg)](LICENSE-ASSETS.md)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
@@ -166,7 +167,16 @@ Read **[CONTRIBUTING.md](CONTRIBUTING.md)** and the **[Code of Conduct](CODE_OF_
 
 ## Cite
 
-If Lifesynth Cell helps your research or teaching, please cite it ([CITATION.cff](CITATION.cff)).
+If Lifesynth Cell helps your research or teaching, please cite it ([CITATION.cff](CITATION.cff), or
+**Cite this repository** at the top of the GitHub page). Every release is archived on Zenodo:
+
+- To cite Lifesynth Cell in general, use the all-versions DOI
+  [10.5281/zenodo.24680214](https://doi.org/10.5281/zenodo.24680214), which always resolves to the latest release.
+- To record the exact version you used, for example in a methods section, cite that release's own DOI from its
+  Zenodo page. For v0.1.0:
+
+  > Bhoir, V. (2026). *Lifesynth Cell: an open, biology-grounded artificial-life laboratory* (Version 0.1.0)
+  > [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.24680215>
 
 ## License
 

@@ -7,6 +7,7 @@ authors:
     family-names: Bhoir
 version: 0.1.0
 date-released: 2026-11-30
+doi: 10.5281/zenodo.24680214
 license: MIT
 repository-code: "https://github.com/vishalbhoir18/lifesynth-cell"
 url: "https://vishalbhoir18.github.io/lifesynth-cell/"
