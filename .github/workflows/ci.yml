@@ -59,7 +59,7 @@ jobs:
           cache-dependency-path: backend/pyproject.toml
       - run: pip install -e backend
       - run: lifesynth run --preset ecosystem --ticks 6000 --out runs/ci --quiet
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ecosystem-run
           path: runs/ci
