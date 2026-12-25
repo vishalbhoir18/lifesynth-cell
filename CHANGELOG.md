@@ -12,6 +12,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
   regenerates it. The old "no server" start screen is gone.
 - The top tabs show text labels down to 961px wide. Stat tiles use thousands separators and one decimal
   for cells per body, their tooltips give units, and chart axes use round steps.
+- The top bar fits on phones. At 690px wide and below it takes two rows (the tabs and engine status,
+  then the day and the time controls), so play, step, speed, settings and help are no longer cut off.
+  The settings drawer fits narrow screens too.
 
 ## [0.1.0] - 2026-11-30
 First public release.
