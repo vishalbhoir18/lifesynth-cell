@@ -1,6 +1,6 @@
 name: 🎨 3D model / art
 description: Propose or submit a new or improved Blender model
-labels: ["blender", "art"]
+labels: ["blender"]
 body:
   - type: input
     id: model

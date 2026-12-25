@@ -1,3 +1,6 @@
+# Release authors: before each release, add everyone whose contribution is part of it (the
+# maintainer first, then alphabetically by family name; see "Credit" in GOVERNANCE.md). Zenodo
+# copies these authors into the release's DOI record as long as the repository has no .zenodo.json.
 cff-version: 1.2.0
 message: "If you use Lifesynth Cell in research or teaching, please cite it as below."
 title: "Lifesynth Cell: an open, biology-grounded artificial-life laboratory"

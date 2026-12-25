@@ -1,0 +1,17 @@
+# Who is asked to review a pull request, by the files it changes.
+# GitHub uses the last pattern that matches a file, so specific paths come after the catch-all.
+# Everyone listed here needs write access to the repository, or GitHub ignores them.
+#
+# Adding biology reviewers: when members of the science advisory group (see GOVERNANCE.md) have
+# write access, add their GitHub names to the biology lines, for example
+#   /docs/biology.md            @vishalbhoir18 @an-ecologist @a-cell-biologist
+# If the repository moves to a GitHub organization, a team such as @lifesynth/biology-reviewers
+# can replace the list of names.
+
+# Everything else
+*                           @vishalbhoir18
+
+# The biology rules: the simulation engine and the documents that state its assumptions
+/backend/lifesynth/         @vishalbhoir18
+/docs/biology.md            @vishalbhoir18
+/docs/systems-biology.md    @vishalbhoir18
