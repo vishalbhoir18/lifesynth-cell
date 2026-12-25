@@ -57,9 +57,10 @@ The **science runs in a Python backend**. The **organisms are modelled in Blende
 
 ## Quick start
 
-**Zero install:** open the live demo at <https://vishalbhoir18.github.io/lifesynth-cell/> and click
-**Run the engine in your browser**. The *same Python
-engine* runs client-side via [Pyodide](https://pyodide.org) (WebAssembly) at about 30 ticks per
+**Zero install:** open the live demo at <https://vishalbhoir18.github.io/lifesynth-cell/>. With no
+server to talk to, the page starts the *same Python engine* in your browser via
+[Pyodide](https://pyodide.org) (WebAssembly). It downloads about 30 MB the first time and is cached
+after that. A recorded run plays while it loads, and the engine then runs at about 30 ticks per
 second. You can also add `?engine=browser` to any deployment.
 
 **Full install** (bigger worlds, shared live server, headless experiments):

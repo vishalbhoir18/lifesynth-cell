@@ -19,14 +19,15 @@
         </div>
       </div>
       <nav class="tabs" id="tabs" aria-label="Sections">
-        <button data-tab="ecosystem" class="active" data-tip="The living dish: watch evolution happen (key 1)"><i data-icon="petri"></i><span>Ecosystem</span></button>
-        <button data-tab="genelab" data-tip="Edit genes and follow genome → transcriptome → proteome → metabolome (key 2)"><i data-icon="dna"></i><span>Gene Lab</span></button>
-        <button data-tab="lab" data-tip="Life-like patterns from simple rules: Lenia and Game of Life (key 3)"><i data-icon="grid"></i><span>CA Lab</span></button>
-        <button data-tab="tree" data-tip="The family tree of every species that has evolved (key 4)"><i data-icon="tree"></i><span>Phylogeny</span></button>
-        <button data-tab="about" data-tip="The biology behind every rule, with references (key 5)"><i data-icon="book"></i><span>Biology</span></button>
+        <button data-tab="ecosystem" class="active" aria-label="Ecosystem" data-tip="The living dish: watch evolution happen (key 1)"><i data-icon="petri"></i><span>Ecosystem</span></button>
+        <button data-tab="genelab" aria-label="Gene Lab" data-tip="Edit genes and follow genome → transcriptome → proteome → metabolome (key 2)"><i data-icon="dna"></i><span>Gene Lab</span></button>
+        <button data-tab="lab" aria-label="CA Lab" data-tip="Life-like patterns from simple rules: Lenia and Game of Life (key 3)"><i data-icon="grid"></i><span>CA Lab</span></button>
+        <button data-tab="tree" aria-label="Phylogeny" data-tip="The family tree of every species that has evolved (key 4)"><i data-icon="tree"></i><span>Phylogeny</span></button>
+        <button data-tab="about" aria-label="Biology" data-tip="The biology behind every rule, with references (key 5)"><i data-icon="book"></i><span>Biology</span></button>
       </nav>
       <div class="clock" id="clock">
-        <span class="status" id="status" data-tip="Connection to the simulation"></span>
+        <span class="status connecting" id="status" data-tip="Starting the engine…"></span>
+        <span id="preview-badge" class="badge preview hidden" data-tip="A recorded run of the real engine. Your own dish takes over as soon as the engine has started.">preview</span>
         <span id="engine-badge" class="badge hidden" data-tip="The Python engine is running inside your browser (Pyodide)">in-browser</span>
         <span class="daychip" data-tip="Simulated time. One day is a full light–dark cycle; plants only photosynthesise in light.">
           <span id="day-icon" class="ico-wrap"></span><span id="clock-day">Day –</span>
@@ -169,19 +170,13 @@
     <div id="tip" class="tip hidden" role="tooltip"></div>
     <div id="modal" class="modal-layer hidden"></div>
     <div id="tour-layer" class="tour-layer hidden"></div>
+    <div id="boot" class="boot-float" aria-live="polite" aria-label="Engine start-up"></div>
 
     <div id="connect" class="connect">
       <div class="connect-card">
         <div class="logo big"><span></span></div>
-        <h2>Connecting to the dish…</h2>
-        <p id="connect-msg">Looking for a Lifesynth Cell server.</p>
-        <div id="connect-choice" class="hidden">
-          <button id="btn-browser-engine" class="primary">▶ Run the engine in your browser</button>
-          <p class="muted small">Runs the real Python engine with Pyodide (WebAssembly). The first visit downloads
-            Python, NumPy and SciPy (about 30 MB, cached afterwards). For bigger and faster worlds, run the server:</p>
-          <pre>pip install -e backend
-lifesynth serve           # then open http://localhost:8000</pre>
-        </div>
+        <h2>Lifesynth Cell</h2>
+        <p id="connect-msg">Loading the organisms…</p>
       </div>
     </div>
 

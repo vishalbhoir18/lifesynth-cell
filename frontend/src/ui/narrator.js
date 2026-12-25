@@ -55,7 +55,7 @@ export function ecosystemStory(history, header) {
     else if (s.species > old.species + 1) out.push("New species are branching off. See the Phylogeny tab.");
   }
   if (s.max_generation >= 3 && out.length < 5) {
-    out.push(`Generation <b>${s.max_generation}</b>; bodies average ${s.mean_cells} cells, and the largest has ${s.max_cells}.`);
+    out.push(`Generation <b>${s.max_generation}</b>; bodies average ${Number(s.mean_cells).toFixed(1)} cells, and the largest has ${s.max_cells}.`);
   }
   return out.slice(0, 5).join(" ");
 }

@@ -5,3 +5,4 @@
 *.png binary
 *.jpg binary
 *.npz binary
+*.bin binary

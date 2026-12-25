@@ -13,6 +13,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - A structured Biology proposal form: mechanism, equation, parameters with values, units and sources,
   expected pattern or validation test, and references.
 
+### Changed
+- Web app start-up: a first visit opens the welcome at once. With no server (as on GitHub Pages) the
+  in-browser engine starts by itself and shows its download as a progress bar by stage. A short
+  recording of the real engine plays in the dish until it is ready; `frontend/scripts/record_preview.py`
+  regenerates it. The old "no server" start screen is gone.
+- The top tabs show text labels down to 961px wide. Stat tiles use thousands separators and one decimal
+  for cells per body, their tooltips give units, and chart axes use round steps.
+
 ## [0.1.0] - 2026-11-30
 First public release.
 
