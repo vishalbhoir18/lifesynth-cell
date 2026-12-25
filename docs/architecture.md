@@ -113,6 +113,16 @@ file system, and runs the world in a Web Worker. It answers the same `/api/*` pa
 interface as `ServerClient`, so the UI never knows which engine it is talking to. One codebase
 serves both paths, and a typical tick costs about 5 ms in WebAssembly.
 
+Start-up: the page first tries the server. A production build with no server switches to the
+in-browser engine on its own; a browser asking to save data gets a "Start the dish" button instead,
+and `npm run dev` (or an explicit `?server=`) keeps waiting for the server, with a button to use the
+browser. The worker reports progress by stage (Python, NumPy & SciPy, engine, first cells), counting
+the bytes it downloads, and `ui/boot.js` shows it in the welcome dialog and in a card at the bottom
+of the screen. Until the first live frame, `render/preview.js` plays `public/preview/dish.bin`, a
+150-frame recording of the real engine (about 210 KB, positions stored as 16-bit integers).
+Regenerate it with `python frontend/scripts/record_preview.py` after changes that alter how the
+dish looks.
+
 ## Extension points
 
 | Want to… | Touch |

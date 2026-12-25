@@ -14,18 +14,22 @@ function setup(canvas) {
   return { ctx, w, h };
 }
 
-function niceMax(v) {
-  if (v <= 0) return 1;
-  const p = 10 ** Math.floor(Math.log10(v));
-  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
-  return 10 * p;
+const DIVISIONS = 4;
+
+// An axis from 0 in DIVISIONS round steps (1, 2, 2.5 or 5 × 10^k) that covers v.
+function niceAxis(v) {
+  const raw = v > 1e-6 ? v / DIVISIONS : 0.25;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].find((m) => m * p >= raw * (1 - 1e-9)) * p;
+  return { max: step * DIVISIONS, step };
 }
 
-function fmt(v) {
+function fmt(v, step = 1) {
   if (v >= 1e6) return `${(v / 1e6).toFixed(1)}M`;
   if (v >= 1e4) return `${(v / 1e3).toFixed(0)}k`;
   if (v >= 1e3) return `${(v / 1e3).toFixed(1)}k`;
-  return Number.isInteger(v) ? `${v}` : v.toFixed(1);
+  const decimals = (String(step).split(".")[1] || "").length; // enough for every multiple of step
+  return v.toFixed(Math.min(decimals, 3));
 }
 
 export function ensureLegend(canvas, series) {
@@ -64,7 +68,7 @@ export function drawChart(canvas, xs, series, opts = {}) {
   const X = (x) => pad.l + ((x - x0) / Math.max(1, x1 - x0)) * iw;
 
   let stacks = null;
-  let yMax;
+  let yAxis;
   const left = series.filter((s) => s.axis !== "right");
   const right = series.filter((s) => s.axis === "right");
   if (opts.stacked) {
@@ -83,29 +87,31 @@ export function drawChart(canvas, xs, series, opts = {}) {
           st.upper[i] /= t;
         }
       }
-      yMax = 1;
+      yAxis = { max: 1, step: 1 / DIVISIONS };
     } else {
-      yMax = niceMax(Math.max(...total));
+      yAxis = niceAxis(Math.max(...total));
     }
   } else {
-    yMax = niceMax(Math.max(1e-9, ...left.flatMap((s) => s.values)));
+    yAxis = niceAxis(Math.max(1e-9, ...left.flatMap((s) => s.values)));
   }
-  const rMax = right.length ? niceMax(Math.max(1e-9, ...right.flatMap((s) => s.values))) : 1;
+  const rAxis = right.length ? niceAxis(Math.max(1e-9, ...right.flatMap((s) => s.values))) : null;
+  const yMax = yAxis.max;
+  const rMax = rAxis?.max ?? 1;
   const Y = (v) => pad.t + ih - (v / yMax) * ih;
   const YR = (v) => pad.t + ih - (v / rMax) * ih;
 
   // grid
   ctx.strokeStyle = "rgba(120,220,220,0.08)";
   ctx.lineWidth = 1;
-  for (let k = 0; k <= 3; k++) {
-    const y = pad.t + (ih * k) / 3;
+  for (let k = 0; k <= DIVISIONS; k++) {
+    const y = pad.t + (ih * k) / DIVISIONS;
     ctx.beginPath();
     ctx.moveTo(pad.l, y);
     ctx.lineTo(pad.l + iw, y);
     ctx.stroke();
-    const v = yMax * (1 - k / 3);
-    ctx.fillText(opts.normalise ? `${Math.round(v * 100)}%` : fmt(v), 2, y + 3);
-    if (right.length) ctx.fillText(fmt(rMax * (1 - k / 3)), pad.l + iw + 3, y + 3);
+    const v = yAxis.step * (DIVISIONS - k);
+    ctx.fillText(opts.normalise ? `${Math.round(v * 100)}%` : fmt(v, yAxis.step), 2, y + 3);
+    if (rAxis) ctx.fillText(fmt(rAxis.step * (DIVISIONS - k), rAxis.step), pad.l + iw + 3, y + 3);
   }
   const label = opts.xLabel || ((x) => `${fmt(x)}`);
   ctx.fillText(label(x0), pad.l, h - 3);

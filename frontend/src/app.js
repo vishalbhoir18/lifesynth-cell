@@ -5,8 +5,10 @@ import { WorkerClient } from "./net/worker-client.js";
 import { LabView } from "./render/lab.js";
 import { loadModels } from "./render/models.js";
 import { OrganismRenderer } from "./render/organisms.js";
+import { loadPreview, PreviewPlayer } from "./render/preview.js";
 import { Dish, Stage } from "./render/scene.js";
 import { renderAbout } from "./ui/about.js";
+import { BootStatus } from "./ui/boot.js";
 import { drawChart } from "./ui/charts.js";
 import { GeneLab } from "./ui/genelab.js";
 import { hydrateIcons, icon, setIcon } from "./ui/icons.js";
@@ -25,6 +27,20 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const ROLE_COLORS = ["#5fd16b", "#4fd1c5", "#ffd166", "#ff6f6f"];
 const ROLE_NAMES = ["producer", "herbivore", "omnivore", "carnivore"];
 const TABS = ["ecosystem", "genelab", "lab", "tree", "about"];
+// Sections that need the engine; opening one during start-up waits until the dish is live.
+const NEEDS_ENGINE = { genelab: "the Gene Lab", lab: "the CA Lab", tree: "the family tree" };
+// A browser asking to save data (or on 2G) is not sent 30 MB without a click.
+const saveData = () => {
+  const c = navigator.connection;
+  return !!c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""));
+};
+const count = (v) => (v == null ? "–" : Math.round(v).toLocaleString());
+// Engine errors can be whole Python tracebacks: show the last line, short and without a final full stop.
+const shortError = (text) => {
+  const lines = String(text || "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const last = lines.at(-1) || "unknown error";
+  return (last.length > 160 ? `${last.slice(0, 157)}…` : last).replace(/[.\s]+$/, "");
+};
 const EVENT_ICON = {
   speciation: "dna", extinction: "skull", multicellularity: "trophy", predation: "hunt", abiogenesis: "sparkle",
   intervention: "flask",
@@ -53,30 +69,45 @@ export class App {
     this.everHovered = false;
     this.everSelected = false;
     this.tour = null;
+    this.live = false; // true from the first frame of a running world
+    this.ready = false; // models loaded and UI bound
+    this.pending = null; // what the visitor asked for before the dish was live
+    this.preview = null;
     this.raycaster = new THREE.Raycaster();
     this.plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   }
 
+  // Start-up: the welcome (first visit) and the engine start together. While the in-browser
+  // engine downloads, a recorded run plays in the dish and the progress shows in the welcome or
+  // in a small card.
   async start() {
     hydrateIcons(document);
     initTips();
     setIcon($("#day-icon"), "sun");
     if (prefs.get("ls.legend") === "closed") this.toggleLegend(false);
+    document.body.classList.add("booting");
+    this.boot = new BootStatus({ onStart: () => this.startBrowserEngine(), repoUrl: REPO_URL });
+    this.boot.mount($("#boot"));
+    setTimeout(() => $("#boot").classList.add("show"), 700); // no flash when a server answers at once
     this.stage = new Stage($("#view"));
-    $("#connect-msg").textContent = "Loading the Blender organism models…";
-    this.models = await loadModels("./models/", (p) => {
-      $("#connect-msg").textContent = `Loading the Blender organism models… ${Math.round(p * 100)}%`;
+    if (prefs.get("ls.welcome") !== "seen") showWelcome(this);
+    const models = loadModels("./models/", (p) => {
+      $("#connect-msg").textContent = `Loading the organisms… ${Math.round(p * 100)}%`;
     });
-    $("#connect-msg").textContent = "Looking for a Lifesynth Cell server…";
+    this.connectEngine(); // at the same time as the models: the engine download is the long part
+    this.models = await models;
     this.dish = new Dish(this.stage, this.models);
     this.labView = new LabView(this.stage);
-    const inBrowser = new URLSearchParams(location.search).get("engine") === "browser";
-    this.useClient(inBrowser ? new WorkerClient() : new ServerClient());
+    $("#connect").classList.add("hidden");
     this.bindUi();
+    this.ready = true;
+    if (this.earlyHello) this.onHello(this.earlyHello);
+    this.startPreview();
     let last = performance.now();
     const loop = (now) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
+      this.preview?.update(now);
       this.organisms?.update(now);
       this.followCamera();
       this.stage.render(dt);
@@ -91,29 +122,125 @@ export class App {
   }
 
   // ------------------------------------------------------------------ connection
+  // A Lifesynth server (same origin, or ?server=) is used when one answers; on a static host such as
+  // GitHub Pages the engine runs in the browser instead. ?engine=browser skips the server.
+  connectEngine() {
+    if (new URLSearchParams(location.search).get("engine") === "browser") {
+      this.startBrowserEngine();
+      return;
+    }
+    this.useClient(new ServerClient());
+    // A WebSocket that neither opens nor fails must not leave the visitor waiting.
+    this.probeTimer = setTimeout(() => this.serverMissing(), 6000);
+  }
+
+  serverMissing() {
+    clearTimeout(this.probeTimer);
+    const c = this.client;
+    if (this.live || c?.kind !== "server" || c.everConnected || this.boot.state.phase !== "connecting") return;
+    if (c.explicit) {
+      this.boot.set({ phase: "waiting", message: `Can't reach ${c.base} yet. Still trying…` });
+    } else if (import.meta.env.DEV) {
+      this.boot.set({ phase: "waiting", message: "Start it with scripts/dev.ps1 (or lifesynth serve). Still trying…" });
+    } else if (saveData()) {
+      this.boot.set({ phase: "ask" });
+    } else {
+      this.startBrowserEngine();
+    }
+  }
+
+  startBrowserEngine() {
+    if (this.live || (this.client?.kind === "browser" && this.boot.state.phase === "loading")) return;
+    clearTimeout(this.probeTimer);
+    this.boot.set({ phase: "loading", via: "browser", stage: "runtime", fraction: 0, bytes: 0, message: "" });
+    this.useClient(new WorkerClient());
+  }
+
   useClient(client) {
     this.client?.close?.();
     this.client = client;
+    const current = (fn) => (...args) => client === this.client && fn(...args);
     client
-      .on("status", (s) => this.onStatus(s))
-      .on("message", (text) => ($("#connect-msg").textContent = text))
-      .on("hello", (info) => this.onHello(info))
-      .on("frame", (f) => this.onFrame(f));
+      .on("status", current((s) => this.onStatus(s)))
+      .on("hello", current((info) => (this.ready ? this.onHello(info) : (this.earlyHello = info))))
+      .on("frame", current((f) => this.onFrame(f)))
+      .on("progress", current((p) => !this.live && this.boot.set({ phase: "loading", via: "browser", ...p })))
+      .on("error", current((text) => this.boot.set({ phase: "error", message: `${shortError(text)}. Check the connection and try again, or run the server.` })));
     client.connect();
   }
 
   onStatus(s) {
     if (this.lab && s !== "live") this.lab = null;
     const dot = $("#status");
-    dot.className = `status ${s === "live" ? "live" : ""}`;
-    dot.dataset.tip = s === "live" ? "Connected: the simulation is live" : `Connection: ${s}`;
+    dot.className = `status ${s}`;
+    dot.dataset.tip = { live: "Connected: the simulation is live", connecting: "Starting the engine…" }[s] ?? `Connection: ${s}`;
     const c = this.client;
-    if (s === "offline" && c.kind === "server" && !c.everConnected) {
-      $("#connect h2").textContent = c.explicit ? "Server unreachable" : "Start the dish";
-      $("#connect-msg").textContent = c.explicit
-        ? `Could not reach the server at ${c.base}.`
-        : "No Lifesynth Cell server is running here.";
-      $("#connect-choice").classList.toggle("hidden", c.explicit);
+    if (s === "live" && c.kind === "server") clearTimeout(this.probeTimer);
+    if (s === "offline" && c.kind === "server" && !c.everConnected) this.serverMissing();
+  }
+
+  // Run fn now if the dish is live, or as soon as it is. Only the latest request is kept.
+  whenLive(fn, label) {
+    if (this.live) return fn();
+    this.pending = fn;
+    this.boot.set({ pending: label });
+    if (this.boot.state.phase === "ask") this.startBrowserEngine();
+  }
+
+  // A path picked in the welcome dialog.
+  choosePath(path) {
+    if (path === "tour") {
+      this.whenLive(() => {
+        this.setTab("ecosystem");
+        this.startTour("ecosystem");
+      }, "the 1-minute tour");
+    } else if (path === "genelab") {
+      this.whenLive(() => {
+        this.setTab("genelab");
+        setTimeout(() => this.startTour("genelab"), 900);
+      }, "the Gene Lab tour");
+    } else {
+      if (path === "ecosystem" && this.boot.state.phase === "ask") this.startBrowserEngine();
+      this.setTab(path);
+    }
+  }
+
+  goLive() {
+    this.live = true;
+    document.body.classList.remove("booting");
+    $("#boot").classList.remove("show");
+    this.preview?.stop();
+    this.preview = null;
+    $("#preview-badge").classList.add("hidden");
+    this.stage.controls.autoRotate = false;
+    this.boot.set({ phase: "live", via: this.client.kind, pending: null });
+    this.drawCharts();
+    const fn = this.pending;
+    this.pending = null;
+    if (fn) setTimeout(fn, 60);
+  }
+
+  // The recorded run that keeps the dish alive while the engine starts (render/preview.js).
+  async startPreview() {
+    if (this.live) return; // the server answered first: no need for the recording
+    try {
+      const rec = await loadPreview("./preview/dish.bin");
+      if (this.live) return;
+      this.preview = new PreviewPlayer(this.stage, this.models, this.dish, rec);
+      this.preview.start();
+      $("#preview-badge").classList.remove("hidden");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const c = this.stage.controls;
+        const stop = () => {
+          c.autoRotate = false;
+          c.removeEventListener("start", stop);
+        };
+        c.autoRotate = true;
+        c.autoRotateSpeed = 0.35;
+        c.addEventListener("start", stop);
+      }
+    } catch (err) {
+      console.warn("[preview] not available; the dish stays empty until the engine starts", err);
     }
   }
 
@@ -139,7 +266,6 @@ export class App {
       buildLegend($("#legend-body"), info.cell_types, $("#sel-color").value);
       this.coach = new Coach(this);
       this.updateTipsLabel();
-      if (prefs.get("ls.welcome") !== "seen") setTimeout(() => !modalOpen() && showWelcome(this), 900);
     } else {
       this.buildParams(info.config);
     }
@@ -181,13 +307,14 @@ export class App {
     setIcon($("#day-icon"), isDay ? "sun" : "moon");
     $("#day-icon").classList.toggle("night", !isDay);
     $("#day-progress").style.width = `${(h.day_phase * 100).toFixed(1)}%`;
-    $("#clock-tps").textContent = h.paused ? "paused" : `${h.tps} steps/s`;
+    $("#clock-tps").textContent = h.paused ? "paused" : `${h.tps >= 10 ? Math.round(h.tps) : (h.tps ?? 0).toFixed(1)} steps/s`;
     setIcon($("#btn-play"), h.paused ? "play" : "pause");
     $("#btn-play").classList.toggle("paused", !!h.paused);
     const sel = $("#sel-speed");
     if (document.activeElement !== sel) sel.value = String(h.speed);
     this.renderCards();
     if (h.event_seq > this.eventSeq) this.pollEvents();
+    if (!this.live) this.goLive();
   }
 
   // ------------------------------------------------------------------ cards & charts
@@ -195,12 +322,12 @@ export class App {
     const h = this.header;
     const s = this.history[this.history.length - 1] || {};
     const cards = [
-      ["population", h.population, "Living organisms in the dish right now"],
-      ["species", h.species_alive, "Distinct species alive. New ones appear as genomes drift apart."],
-      ["cells", h.cells, "Total number of cells in all organisms"],
-      ["algae", s.algae ?? "–", "Algae particles: the food at the base of the food web"],
-      ["generation", s.max_generation ?? "–", "The most advanced generation: how many ancestors deep evolution has gone"],
-      ["cells / body", s.mean_cells ?? "–", "Average body size in cells. Higher means more multicellular life."],
+      ["population", count(h.population), "Living organisms in the dish right now. A multicellular organism counts once.\nUnit: organisms"],
+      ["species", count(h.species_alive), "Distinct species alive. New ones appear as genomes drift apart.\nUnit: species"],
+      ["cells", count(h.cells), "All the cells of all organisms together.\nUnit: cells"],
+      ["algae", count(s.algae), "Algae particles: the food at the base of the food web.\nUnit: particles"],
+      ["generation", count(s.max_generation), "The most advanced generation: how many ancestors deep evolution has gone.\nUnit: generations since the founders"],
+      ["cells / body", s.mean_cells == null ? "–" : s.mean_cells.toFixed(1), "Average body size. Higher means more multicellular life.\nUnit: cells per organism"],
     ];
     const host = $("#cards");
     if (host.children.length !== cards.length) {
@@ -208,9 +335,8 @@ export class App {
         .map(([k, , tip]) => `<div class="card" data-tip="${esc(tip)}"><b>–</b><span>${k}</span></div>`)
         .join("");
     }
-    cards.forEach(([, v], i) => {
+    cards.forEach(([, text], i) => {
       const b = host.children[i].firstElementChild;
-      const text = typeof v === "number" ? v.toLocaleString() : v;
       if (b.textContent !== text) b.textContent = text;
     });
   }
@@ -510,6 +636,11 @@ export class App {
 
   // ------------------------------------------------------------------ tabs
   setTab(tab) {
+    if (!this.live) {
+      if (NEEDS_ENGINE[tab]) return this.whenLive(() => this.setTab(tab), NEEDS_ENGINE[tab]);
+      this.pending = null; // a newer choice replaces anything queued
+      this.boot.set({ pending: null });
+    }
     if (tab === this.tab) return;
     this.tab = tab;
     $$("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
@@ -521,7 +652,7 @@ export class App {
     $("#hover-card").classList.add("hidden");
     $("#transport").style.visibility = lab ? "hidden" : "visible";
     this.stage.world.visible = !lab;
-    this.labView.setVisible(lab);
+    this.labView?.setVisible(lab);
     if (lab) {
       this.openLab();
       this.stage.controls.target.set(0, 0, 0);
@@ -693,11 +824,6 @@ export class App {
         .catch((e) => this.toast(e.message, { kind: "error" }));
     $("#btn-topview").onclick = () => this.stage.topView(this.dish.radius);
     $("#btn-snapshot").onclick = () => this.client.downloadSnapshot();
-    $("#btn-browser-engine").onclick = () => {
-      $("#connect-choice").classList.add("hidden");
-      $("#connect-msg").textContent = "Starting the in-browser engine…";
-      this.useClient(new WorkerClient());
-    };
     $("#sel-color").onchange = async (e) => {
       const mode = e.target.value;
       this.organisms?.setColorMode(mode);
@@ -730,12 +856,12 @@ export class App {
         menu.classList.add("hidden");
         const what = b.dataset.help;
         if (what === "welcome") showWelcome(this);
-        else if (what === "tour") {
-          this.setTab("ecosystem");
-          this.startTour("ecosystem");
-        } else if (what === "genelab-tour") {
-          this.setTab("genelab");
-          this.startTour("genelab");
+        else if (what === "tour") this.choosePath("tour");
+        else if (what === "genelab-tour") {
+          this.whenLive(() => {
+            this.setTab("genelab");
+            this.startTour("genelab");
+          }, "the Gene Lab tour");
         } else if (what === "shortcuts") showShortcuts();
         else if (what === "tips") {
           this.coach?.setEnabled(!this.coach.enabled);
@@ -773,7 +899,7 @@ export class App {
       if (modalOpen() && ev.key !== "Escape") return;
       if (ev.code === "Space") {
         ev.preventDefault();
-        control({ action: "toggle" });
+        if (this.live) control({ action: "toggle" });
       } else if (ev.key === "Escape") {
         const dna = document.querySelector("#gl-dna");
         if (dna && !dna.classList.contains("hidden")) {

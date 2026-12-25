@@ -391,4 +391,14 @@ export class OrganismRenderer {
   setVisible(v) {
     this.group.visible = v;
   }
+
+  // Remove from the scene. The model geometries are shared, so only per-renderer GPU data is freed.
+  dispose() {
+    this.stage.world.remove(this.group);
+    this.group.traverse((o) => o.isInstancedMesh && o.dispose());
+    this.bodyMat.dispose();
+    this.membraneMat.dispose();
+    this.ring.geometry.dispose();
+    this.ring.material.dispose();
+  }
 }

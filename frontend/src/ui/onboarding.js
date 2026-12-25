@@ -41,7 +41,10 @@ export function openModal(html, { wide = false, onClose = null } = {}) {
 export const modalOpen = () => !document.getElementById("modal").classList.contains("hidden");
 
 // ------------------------------------------------------------------ welcome
+// Shown at once on a first visit, while the engine starts in the background. Picking a path that
+// needs the engine queues it until the dish is live (app.choosePath).
 export function showWelcome(app) {
+  let unmountBoot = null;
   const { close, root } = openModal(`
     <div class="welcome">
       <div class="w-hero">
@@ -51,6 +54,7 @@ export function showWelcome(app) {
           <p>A living digital petri dish. Cells evolve under the real rules of biology, and you can watch and experiment.</p>
         </div>
       </div>
+      <div class="w-boot" aria-live="polite"></div>
       <div class="w-ideas">
         <div>${icon("flask")}<b>Real biology</b><span>Metabolism, photosynthesis, predation, ageing and inheritance follow published scientific laws.</span></div>
         <div>${icon("sparkle")}<b>Nothing is scripted</b><span>Each organism has genes and a tiny brain. New species and bigger bodies evolve on their own.</span></div>
@@ -66,22 +70,17 @@ export function showWelcome(app) {
       </div>
       <label class="w-again"><input type="checkbox" id="w-hide" checked /> Don't show this again on start-up (it is always under the ? button)</label>
     </div>`, { wide: true, onClose: () => {
+    unmountBoot?.();
     if (root.querySelector("#w-hide")?.checked !== false) store.set("ls.welcome", "seen");
   } });
+  const slot = root.querySelector(".w-boot");
+  if (app.boot && !app.live) unmountBoot = app.boot.mount(slot);
+  else slot.remove();
   root.querySelectorAll("[data-path]").forEach((b) => {
     b.onclick = () => {
-      const path = b.dataset.path;
       if (root.querySelector("#w-hide").checked) store.set("ls.welcome", "seen");
       close();
-      if (path === "tour") {
-        app.setTab("ecosystem");
-        app.startTour("ecosystem");
-      } else if (path === "genelab") {
-        app.setTab("genelab");
-        setTimeout(() => app.startTour("genelab"), 900);
-      } else {
-        app.setTab(path);
-      }
+      app.choosePath(b.dataset.path);
     };
   });
 }
