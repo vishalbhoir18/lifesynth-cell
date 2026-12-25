@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Contributor setup: a dev container for GitHub Codespaces, pre-commit hooks that run CI's Ruff check,
+  `CODEOWNERS`, `GOVERNANCE.md` (how decisions are made, a science advisory group, what a biology change
+  must include, and credit as release authors in `CITATION.cff`), and a reworked `CONTRIBUTING.md` with a
+  first pull request in 15 minutes and paths for biologists who don't code and for teachers.
+- A structured Biology proposal form: mechanism, equation, parameters with values, units and sources,
+  expected pattern or validation test, and references.
+
 ## [0.1.0] - 2026-11-30
 First public release.
 
