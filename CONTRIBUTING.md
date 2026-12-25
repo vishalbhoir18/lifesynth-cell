@@ -99,7 +99,10 @@ credited the same way.
 ### In the cloud or a container (recommended)
 
 The [dev container](.devcontainer/devcontainer.json) sets up Python 3.12, Node 22, the engine with
-its development tools, the frontend packages, a built frontend and the pre-commit hooks.
+its development tools, the frontend packages, a built frontend and pre-commit. Codespaces also
+switches on the pre-commit git hook; in a local container, run `pre-commit install` to do the same.
+The container keeps its Python environment and `node_modules` to itself, so a local `.venv` or
+`frontend/node_modules` on your own computer is left alone.
 
 - **GitHub Codespaces:** click the button above, or **Code → Codespaces → Create codespace** on GitHub.
 - **On your own computer:** with Docker and the VS Code *Dev Containers* extension, open the

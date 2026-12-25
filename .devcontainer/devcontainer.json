@@ -7,14 +7,21 @@
     },
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "onCreateCommand": "python -m venv .venv",
+  "mounts": [
+    {
+      "source": "lifesynth-node-modules-${devcontainerId}",
+      "target": "${containerWorkspaceFolder}/frontend/node_modules",
+      "type": "volume"
+    }
+  ],
+  "onCreateCommand": "python -m venv /home/vscode/.venv && sudo chown vscode frontend/node_modules",
   "updateContentCommand": {
-    "backend": ".venv/bin/pip install --upgrade pip && .venv/bin/pip install -e 'backend[dev]' pre-commit",
+    "backend": "/home/vscode/.venv/bin/pip install --upgrade pip && /home/vscode/.venv/bin/pip install -e 'backend[dev]' pre-commit",
     "frontend": "npm --prefix frontend ci && npm --prefix frontend run build"
   },
-  "postCreateCommand": ".venv/bin/pre-commit install --install-hooks",
+  "postCreateCommand": "/home/vscode/.venv/bin/pre-commit install-hooks && if [ \"$CODESPACES\" = true ]; then /home/vscode/.venv/bin/pre-commit install; fi",
   "remoteEnv": {
-    "PATH": "${containerWorkspaceFolder}/.venv/bin:${containerEnv:PATH}"
+    "PATH": "/home/vscode/.venv/bin:${containerEnv:PATH}"
   },
   "forwardPorts": [8000, 5173],
   "portsAttributes": {
@@ -35,7 +42,7 @@
         "editorconfig.editorconfig"
       ],
       "settings": {
-        "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+        "python.defaultInterpreterPath": "/home/vscode/.venv/bin/python",
         "python.testing.pytestEnabled": true,
         "python.testing.pytestArgs": ["backend/tests"]
       }
