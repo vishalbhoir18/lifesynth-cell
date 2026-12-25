@@ -1,43 +1,121 @@
 name: 🧬 Biology proposal
-description: Propose a new biological mechanism, or challenge an existing assumption
-labels: ["biology", "proposal"]
+description: Propose a mechanism, correct a rule or parameter, or challenge an assumption. No code needed.
+title: "Biology: "
+labels: ["biology", "proposal", "needs biology review"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you! Proposals are how the model gets more truthful. Code is optional:
-        a clear mechanism with evidence is a valuable contribution on its own.
-  - type: input
-    id: principle
+        Thank you! Proposals are how the model becomes more truthful, and you don't need to write code.
+        **Fill in what you can and leave the rest blank**: a reviewer will help with the details.
+
+        The current rules are in [docs/biology.md](https://github.com/vishalbhoir18/lifesynth-cell/blob/main/docs/biology.md)
+        and, for the Gene Lab, [docs/systems-biology.md](https://github.com/vishalbhoir18/lifesynth-cell/blob/main/docs/systems-biology.md).
+        Before a change is merged it needs an equation, parameter values with units and sources, a validation
+        test and references ([GOVERNANCE.md](https://github.com/vishalbhoir18/lifesynth-cell/blob/main/GOVERNANCE.md#biology-changes)).
+  - type: dropdown
+    id: area
     attributes:
-      label: Property of life / phenomenon
-      placeholder: e.g. germ–soma differentiation, quorum sensing, endosymbiosis
+      label: Which part of the model?
+      options:
+        - The dish (ecosystem, organisms, evolution)
+        - Gene Lab (virtual cell)
+        - CA Lab (Lenia, Game of Life)
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of change?
+      options:
+        - Add a missing mechanism
+        - Correct an existing rule or equation
+        - Change parameter values
+        - Challenge an assumption
+    validations:
+      required: true
+  - type: input
+    id: phenomenon
+    attributes:
+      label: Phenomenon
+      description: The biological process or property of life this is about.
+      placeholder: e.g. thermal performance curves, quorum sensing, germ–soma differentiation
     validations:
       required: true
   - type: textarea
     id: current
     attributes:
       label: What the simulation does now
-      description: Link the relevant section of docs/biology.md or the code.
+      description: Link the section of docs/biology.md or the code, or write "not modelled".
   - type: textarea
-    id: biology
+    id: mechanism
     attributes:
-      label: What biology says
-      description: The mechanism, with references (DOI or links). Quantitative data is a bonus.
+      label: The mechanism
+      description: >-
+        What happens in real organisms, in plain words, and why it matters for what the dish shows.
+        Mention any costs or trade-offs.
     validations:
       required: true
   - type: textarea
-    id: model
+    id: equation
     attributes:
-      label: How it could be modelled
-      description: Equations, new genes, senses or parameters, and the expected cost or benefit trade-offs.
+      label: Equation
+      description: >-
+        The rule as an equation, with every symbol defined. GitHub renders LaTeX between $$ and $$.
+        A sketch of the curve, or a description in words, is fine too.
+      placeholder: |
+        $$ V = \frac{V_{max}\,S}{K_m + S} $$
+        where V is the uptake rate, S the nutrient concentration, V_max the maximum rate and K_m the half-saturation constant.
   - type: textarea
-    id: test
+    id: parameters
     attributes:
-      label: How we would know it works
-      description: A prediction an experiment can check (e.g. "with X enabled, mean cells per organism rises faster").
+      label: Parameters, with values, units and sources
+      description: >-
+        One row per parameter. Say which organism a value was measured in, and mark estimates as estimates.
+        Reviewers will help convert values to simulation units (1 length unit = 1 cell radius, 1 tick ≈ a few seconds).
+      value: |
+        | Symbol | Meaning | Value (range) | Units | Organism | Source (DOI, table or figure) |
+        |---|---|---|---|---|---|
+        |  |  |  |  |  |  |
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected pattern or validation test
+      description: >-
+        How would we know that the mechanism works and is implemented correctly? A curve it should reproduce,
+        a number it should match (with a tolerance), or the outcome of an experiment it predicts. One sentence is enough.
+      placeholder: e.g. Uptake rises almost linearly at low S and levels off at V_max; at S = K_m it is half of V_max.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Papers, books or datasets, with a DOI or link. Reviews and textbooks are fine for well-established principles.
+      placeholder: "- Author, A. & Author, B. (Year). Title. Journal, volume, pages. https://doi.org/..."
+    validations:
+      required: true
   - type: dropdown
     id: help
     attributes:
-      label: Can you help implement it?
-      options: ["Yes, I'll open a PR", "I can advise on the biology", "No, just proposing"]
+      label: Can you help further?
+      multiple: true
+      options:
+        - I can write the code (with or without help)
+        - I can review the code for biological accuracy
+        - I can provide data or design the validation test
+        - I'm only proposing
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you? (optional)
+      description: Name, ORCID iD and affiliation for CITATION.cff if this proposal is accepted (see "Credit" in GOVERNANCE.md).
+      placeholder: e.g. Josiah Carberry, 0000-0002-1825-0097, Brown University
+  - type: checkboxes
+    id: conduct
+    attributes:
+      label: Code of Conduct
+      options:
+        - label: I agree to follow this project's [Code of Conduct](https://github.com/vishalbhoir18/lifesynth-cell/blob/main/CODE_OF_CONDUCT.md).
+          required: true

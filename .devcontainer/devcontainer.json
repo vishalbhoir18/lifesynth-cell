@@ -1,0 +1,54 @@
+{
+  "name": "Lifesynth Cell",
+  "image": "mcr.microsoft.com/devcontainers/python:3-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "mounts": [
+    {
+      "source": "lifesynth-node-modules-${devcontainerId}",
+      "target": "${containerWorkspaceFolder}/frontend/node_modules",
+      "type": "volume"
+    }
+  ],
+  "onCreateCommand": "python -m venv /home/vscode/.venv && sudo chown vscode frontend/node_modules",
+  "updateContentCommand": {
+    "backend": "/home/vscode/.venv/bin/pip install --upgrade pip && /home/vscode/.venv/bin/pip install -e 'backend[dev]' pre-commit",
+    "frontend": "npm --prefix frontend ci && npm --prefix frontend run build"
+  },
+  "postCreateCommand": "/home/vscode/.venv/bin/pre-commit install-hooks && if [ \"$CODESPACES\" = true ]; then /home/vscode/.venv/bin/pre-commit install; fi",
+  "remoteEnv": {
+    "PATH": "/home/vscode/.venv/bin:${containerEnv:PATH}"
+  },
+  "forwardPorts": [8000, 5173],
+  "portsAttributes": {
+    "8000": {
+      "label": "Lifesynth app and API (lifesynth serve)",
+      "onAutoForward": "notify"
+    },
+    "5173": {
+      "label": "Frontend dev server with hot reload (Vite)",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "editorconfig.editorconfig"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/home/vscode/.venv/bin/python",
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": ["backend/tests"]
+      }
+    },
+    "codespaces": {
+      "openFiles": ["CONTRIBUTING.md"]
+    }
+  }
+}

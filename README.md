@@ -164,7 +164,15 @@ This project is meant to be **built in public by biologists, programmers, 3D art
 | 📊 a researcher or student | Run and share experiments in `experiments/`, and report results with the **Experiment report** template |
 | 🧑‍🏫 an educator | Lesson plans, translations, guided tours of the dish |
 
-Read **[CONTRIBUTING.md](CONTRIBUTING.md)** and the **[Code of Conduct](CODE_OF_CONDUCT.md)**. Plans live in **[ROADMAP.md](ROADMAP.md)**.
+**Start coding in your browser:** this button opens a ready-made development environment with everything
+installed (GitHub Codespaces).
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/vishalbhoir18/lifesynth-cell?quickstart=1)
+
+Every kind of contribution is credited, and contributors whose work goes into a release become authors of its
+Zenodo DOI. Read **[CONTRIBUTING.md](CONTRIBUTING.md)** (it has a first pull request in 15 minutes and a path for
+biologists who don't code), **[GOVERNANCE.md](GOVERNANCE.md)** and the **[Code of Conduct](CODE_OF_CONDUCT.md)**.
+Plans live in **[ROADMAP.md](ROADMAP.md)**.
 
 ## Cite
 

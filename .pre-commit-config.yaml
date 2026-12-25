@@ -1,0 +1,33 @@
+# Quick checks on the files you commit, so that CI problems show up before you push.
+#
+#   pip install pre-commit          # once (the dev container already has it)
+#   pre-commit install              # once per clone: check your files on every `git commit`
+#   pre-commit run --all-files      # check the whole repository by hand
+#
+# The Ruff hook runs what CI runs: `ruff check` with the settings in backend/pyproject.toml, on
+# backend/ only. CI does not run `ruff format`, so this file doesn't either.
+# To skip one hook for one commit: SKIP=ruff-check git commit ...
+exclude: ^paper/
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+        files: ^backend/
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+        # Written by `lifesynth export-archetypes`, which ends the file without a newline.
+        exclude: ^blender/archetypes\.json$
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=2048]

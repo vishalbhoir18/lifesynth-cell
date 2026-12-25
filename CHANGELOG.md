@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Contributor setup: a dev container for GitHub Codespaces, pre-commit hooks that run CI's Ruff check,
+  `CODEOWNERS`, `GOVERNANCE.md` (how decisions are made, a science advisory group, what a biology change
+  must include, and credit as release authors in `CITATION.cff`), and a reworked `CONTRIBUTING.md` with a
+  first pull request in 15 minutes and paths for biologists who don't code and for teachers.
+- A structured Biology proposal form: mechanism, equation, parameters with values, units and sources,
+  expected pattern or validation test, and references.
+
 ### Changed
 - Web app start-up: a first visit opens the welcome at once. With no server (as on GitHub Pages) the
   in-browser engine starts by itself and shows its download as a progress bar by stage. A short
