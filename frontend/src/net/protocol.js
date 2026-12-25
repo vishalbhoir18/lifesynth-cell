@@ -1,6 +1,6 @@
 // Decoder for the binary frame format defined in backend/lifesynth/protocol.py.
 //   "LSF1" | uint32 header length | header JSON | 4-byte-aligned sections
-const TYPED = { f4: Float32Array, u1: Uint8Array, u2: Uint16Array, u4: Uint32Array };
+const TYPED = { f4: Float32Array, u1: Uint8Array, u2: Uint16Array, u4: Uint32Array, i2: Int16Array }; // i2: preview only
 const decoder = new TextDecoder();
 
 export function decodeFrame(buffer) {

@@ -5,7 +5,7 @@ export class WorkerClient {
   constructor() {
     this.base = "in-browser engine";
     this.kind = "browser";
-    this.handlers = { hello: [], frame: [], status: [], message: [] };
+    this.handlers = { hello: [], frame: [], status: [], message: [], progress: [], error: [] };
     this.pending = new Map();
     this.nextId = 1;
     this.labHandler = null;
@@ -21,7 +21,18 @@ export class WorkerClient {
   }
 
   connect() {
-    this.worker = new Worker(new URL("./engine-worker.js", import.meta.url), { type: "module" });
+    try {
+      this.worker = new Worker(new URL("./engine-worker.js", import.meta.url), { type: "module" });
+    } catch (err) {
+      setTimeout(() => this.fail(err?.message || "this browser cannot run module workers"));
+      return;
+    }
+    // Before the first hello an uncaught error means the engine cannot start. Later it is one failed
+    // message, and the engine keeps running.
+    this.worker.onerror = (ev) => {
+      if (this.started) console.error("[engine worker]", ev.message || ev);
+      else this.fail(ev.message || "the engine worker could not start");
+    };
     this.worker.onmessage = (ev) => {
       const m = ev.data;
       switch (m.type) {
@@ -29,7 +40,11 @@ export class WorkerClient {
           this.emit("status", m.status);
           this.emit("message", m.text);
           break;
+        case "progress": // start-up stage and bytes downloaded, see engine-worker.js
+          this.emit("progress", { stage: m.stage, fraction: m.fraction, bytes: m.bytes });
+          break;
         case "hello":
+          this.started = true;
           this.emit("hello", m.data);
           break;
         case "frame":
@@ -50,14 +65,19 @@ export class WorkerClient {
           this.saveBlob(new Blob([m.buffer], { type: "application/octet-stream" }), "lifesynth-snapshot.npz");
           break;
         case "error":
-          this.emit("status", "offline");
-          this.emit("message", `The in-browser engine failed: ${m.text}`);
+          this.fail(m.text);
           break;
         default:
           break;
       }
     };
     this.worker.postMessage({ type: "boot", base: new URL("./", location.href).href });
+  }
+
+  fail(text) {
+    this.emit("status", "offline");
+    this.emit("message", `The in-browser engine failed: ${text}`);
+    this.emit("error", text);
   }
 
   request(method, path, body) {

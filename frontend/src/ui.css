@@ -2,6 +2,7 @@
    Polish layer: icons, buttons, help systems and on-screen cues.
    ========================================================================= */
 :root {
+  color-scheme: dark; /* dark native scrollbars and form controls */
   --muted: #8eaab2;
   --accent-glow: rgba(79, 209, 197, 0.32);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -32,11 +33,11 @@ h3 .ico { width: 14px; height: 14px; color: var(--accent); }
 
 /* ---------------------------------------------------------------- top bar */
 #topbar { height: 56px; gap: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
-.tabs button { padding: 6px 11px; color: #b9d3d8; border-radius: 9px; }
+.tabs button { padding: 6px 11px; color: #b9d3d8; border-radius: 9px; white-space: nowrap; }
 .tabs button .ico { opacity: 0.85; }
 .tabs button:hover { color: #fff; }
 .tabs button.active { color: #fff; background: rgba(79, 209, 197, 0.16); box-shadow: inset 0 -2px 0 var(--accent); }
-.clock { gap: 8px; }
+.clock { gap: 8px; white-space: nowrap; }
 .daychip {
   display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px;
   background: rgba(255, 255, 255, 0.03); font: 600 12px var(--font);
@@ -307,15 +308,98 @@ kbd { font: 11px var(--mono); padding: 1px 6px; border: 1px solid var(--line); b
 .gene-ctl .ko .ico, .gene-ctl .dna .ico { width: 13px; height: 13px; }
 .gl-col h3 .info { margin-left: auto; }
 
+/* ---------------------------------------------------------------- start-up (ui/boot.js) */
+/* Until the first live frame the panels and time controls wait; a recorded run plays in the dish. */
+body.booting #left, body.booting #toolbar, body.booting #legend, body.booting #right { display: none; }
+body.booting .transport > :not(.help-wrap) { opacity: 0.35; pointer-events: none; }
+.status.connecting { background: var(--warn); box-shadow: 0 0 8px var(--warn); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+.badge.preview { border-color: rgba(255, 209, 102, 0.7); color: var(--gold); }
+.connect-card h2 { margin-bottom: 4px; }
+
+.boot [hidden] { display: none !important; }
+.boot-head { display: flex; align-items: center; gap: 10px; }
+.boot-ico { width: 24px; height: 24px; flex: none; display: grid; place-items: center; color: var(--accent); }
+.boot-ico .spinner { width: 17px; height: 17px; border-width: 2.5px; }
+.boot-ico .ico { width: 20px; height: 20px; }
+.boot[data-phase="live"] .boot-ico { color: #5fd16b; }
+.boot[data-phase="error"] .boot-ico { color: var(--bad); }
+.boot[data-phase="ask"] .boot-ico { color: var(--gold); }
+.boot-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.boot-title { color: #fff; font-size: 13.5px; }
+.boot-detail { color: #cfe3e6; font-size: 12px; line-height: 1.4; }
+.boot-pct { font: 600 13px var(--mono); color: var(--accent); }
+.boot-bar { position: relative; height: 6px; margin: 10px 0 0; border-radius: 4px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.boot-bar > i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.35s var(--ease); }
+.boot[data-phase="error"] .boot-bar > i { background: var(--bad); }
+.boot-bar.busy::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent); animation: shimmer 1.3s linear infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+.boot-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 8px 0 6px; }
+.boot-bar[hidden] + .boot-foot { margin-top: 10px; }
+.boot-stages { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 11.5px; color: var(--muted); }
+.boot-stages li { display: inline-flex; align-items: center; gap: 6px; }
+.boot-stages i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; }
+.boot-stages li.active { color: #fff; }
+.boot-stages li.active i { border-color: var(--accent); background: var(--accent); animation: pulse 1.6s infinite; }
+.boot-stages li.done { color: #a8dcd6; }
+.boot-stages li.done i { border-color: var(--accent-2); background: var(--accent-2); }
+.boot-stages li.failed { color: var(--bad); }
+.boot-pending { margin: 6px 0 0; font-size: 12px; color: var(--gold); }
+.boot-note { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.boot-go { flex: none; }
+.boot-server { font-size: 11.5px; color: var(--muted); margin-left: auto; }
+.boot-server[open] { flex-basis: 100%; }
+.boot-server summary { cursor: pointer; width: fit-content; margin-left: auto; }
+.boot-server[open] summary { margin-left: 0; }
+.boot-server summary:hover { color: var(--text); }
+.boot-server > div { margin-top: 6px; line-height: 1.45; }
+.boot-server pre { margin: 6px 0 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, 0.04);
+  font: 11.5px var(--mono); color: var(--text); white-space: pre-wrap; }
+.boot-server a { color: var(--accent); }
+
+/* in the welcome dialog, right under the title */
+.welcome:has(.w-boot) .w-hero { height: 200px; }
+@media (max-height: 720px) {
+  .welcome:has(.w-boot) .w-hero { height: 160px; }
+  .welcome:has(.w-boot) .w-ideas { display: none; }
+}
+.w-boot { margin: 14px 28px 0; padding: 12px 14px; border: 1px solid rgba(79, 209, 197, 0.3); border-radius: 12px; background: rgba(79, 209, 197, 0.06); }
+.w-boot[data-phase="live"] { border-color: rgba(95, 209, 107, 0.45); background: rgba(95, 209, 107, 0.07); }
+.w-boot[data-phase="live"] .boot-bar { display: none; }
+
+/* the floating card over the dish, while the welcome is closed */
+.boot-float {
+  position: fixed; left: 50%; bottom: 22px; z-index: 56; width: min(470px, calc(100vw - 24px)); transform: translate(-50%, 12px);
+  padding: 13px 15px; border: 1px solid rgba(79, 209, 197, 0.45); border-radius: 14px;
+  background: linear-gradient(160deg, rgba(14, 38, 48, 0.97), rgba(7, 20, 28, 0.97)); box-shadow: 0 16px 44px rgba(0, 0, 0, 0.5);
+  opacity: 0; visibility: hidden; transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0.3s;
+}
+body.booting .boot-float.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+#modal:not(.hidden) ~ .boot-float { opacity: 0; visibility: hidden; }
+
 /* ---------------------------------------------------------------- accessibility & responsive */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* Tab labels stay visible: the rest of the top bar gives way first. */
 @media (max-width: 1250px) {
-  .tabs button span { display: none; }
-  .tabs button { padding: 6px 9px; }
-  .w-paths { grid-template-columns: repeat(3, 1fr); }
+  #topbar { gap: 10px; }
+  .brand { min-width: 0; }
+  .brand p { display: none; }
+  .tabs { gap: 2px; }
+  .tabs button { padding: 6px 8px; }
+  #clock-tps { display: none; }
   .gl-steps { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 1080px) {
+  .brand > div:not(.logo), .dayring { display: none; }
+  .brand .logo { flex: none; }
+}
+@media (max-width: 1000px) {
+  .brand > div { display: none; }
+  .w-paths { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 900px) {
   #legend, #clock-tps { display: none; }
@@ -323,4 +407,10 @@ kbd { font: 11px var(--mono); padding: 1px 6px; border: 1px solid var(--line); b
   .w-paths { grid-template-columns: repeat(2, 1fr); }
   .coach, #toasts { left: 50%; }
   .brand > div { display: none; }
+}
+/* Narrow screens: icons only; each tab keeps its tooltip and accessible name.
+   With labels the bar needs about 945px (logo hidden), so switch a little above that. */
+@media (max-width: 960px) {
+  .tabs button span { display: none; }
+  .tabs button { padding: 6px 9px; }
 }

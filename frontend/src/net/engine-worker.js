@@ -2,6 +2,10 @@
 // It answers the same /api requests as server.py and produces the same binary frames, so the rest
 // of the frontend cannot tell the difference. Used on GitHub Pages or with ?engine=browser.
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+// Bytes fetched by the two download stages with this Pyodide version: pyodide.asm.wasm,
+// python_stdlib.zip and pyodide-lock.json, then the NumPy and SciPy wheels. They only steer the
+// progress bar, so they need updating with PYODIDE only roughly.
+const STAGE_BYTES = { runtime: 12.3e6, packages: 17.0e6 };
 
 const BOOTSTRAP = String.raw`
 import sys, json, urllib.parse
@@ -127,20 +131,103 @@ function bytesOf(proxy) {
   return view.slice(); // standalone, transferable buffer
 }
 
+// ------------------------------------------------------------------ start-up progress
+// Stages: runtime (Python itself), packages (NumPy, SciPy), engine (our modules), seed (the world).
+// Every fetch in this worker is counted, so the page can show a real progress bar.
+const progress = { stage: null, stageStart: 0, bytes: 0, lastPost: 0, done: 0, total: 0 };
+
+function report(stage) {
+  if (stage && stage !== progress.stage) {
+    Object.assign(progress, { stage, stageStart: progress.bytes, done: 0, total: 0 });
+  }
+  const p = progress;
+  const expected = STAGE_BYTES[p.stage];
+  let fraction = null; // unknown: the page shows the stage as busy
+  if (expected) fraction = Math.min(0.99, (p.bytes - p.stageStart) / expected);
+  else if (p.total) fraction = p.done / p.total;
+  p.lastPost = performance.now();
+  post({ type: "progress", stage: p.stage, fraction, bytes: p.bytes });
+}
+
+function count(n) {
+  progress.bytes += n;
+  if (performance.now() - progress.lastPost > 120) report();
+}
+
+const realFetch = self.fetch.bind(self);
+const SRI = /^sha256-([A-Za-z0-9+/]+={0,2})$/;
+const base64 = (bytes) => btoa(String.fromCharCode(...bytes));
+
+async function countClone(res) {
+  try {
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      count(value.byteLength);
+    }
+  } catch {
+    /* the original response reports its own errors */
+  }
+}
+
+self.fetch = async (input, init) => {
+  const sri = init?.integrity && self.crypto?.subtle ? SRI.exec(init.integrity.trim()) : null;
+  if (!sri) {
+    const res = await realFetch(input, init);
+    if (res.ok && res.body) countClone(res.clone());
+    return res;
+  }
+  // Pyodide fetches packages with a sha256 integrity check, and such a fetch resolves only once the
+  // whole file has arrived. Stream it here instead, for the progress bar, and check the same hash
+  // before handing the bytes over.
+  const { integrity, ...rest } = init;
+  const res = await realFetch(input, rest);
+  if (!res.ok || !res.body) return res;
+  const reader = res.body.getReader();
+  const parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    size += value.byteLength;
+    count(value.byteLength);
+  }
+  const body = new Uint8Array(size);
+  let at = 0;
+  for (const part of parts) {
+    body.set(part, at);
+    at += part.byteLength;
+  }
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", body));
+  if (base64(digest) !== sri[1]) throw new TypeError(`Integrity check failed for ${res.url || String(input)}`);
+  return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+};
+
 async function boot({ base }) {
   try {
     status("Downloading Python for the browser (Pyodide)…");
+    report("runtime");
     const { loadPyodide } = await import(/* @vite-ignore */ `${PYODIDE}pyodide.mjs`);
     py = await loadPyodide({ indexURL: PYODIDE });
     status("Loading NumPy and SciPy…");
+    report("packages");
     await py.loadPackage(["numpy", "scipy"]);
     status("Loading the Lifesynth Cell engine…");
+    report("engine");
     const manifest = await (await fetch(`${base}engine/manifest.json`)).json();
+    progress.total = manifest.files.length;
     py.FS.mkdirTree("/engine/lifesynth");
     await Promise.all(
-      manifest.files.map(async (f) => py.FS.writeFile(`/engine/${f}`, await (await fetch(`${base}engine/${f}`)).text())),
+      manifest.files.map(async (f) => {
+        py.FS.writeFile(`/engine/${f}`, await (await fetch(`${base}engine/${f}`)).text());
+        progress.done += 1;
+        report();
+      }),
     );
     status("Seeding the dish…");
+    report("seed");
     py.runPython(BOOTSTRAP);
     post({ type: "hello", data: JSON.parse(py.globals.get("hello_json")()) });
     post({ type: "status", status: "live", text: "in-browser engine" });
