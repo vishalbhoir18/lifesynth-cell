@@ -44,7 +44,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from lifesynth import World, WorldConfig, __version__, api, protocol  # noqa: E402
+from lifesynth import World, WorldConfig, __version__, api, protocol
 
 POS_SCALE = 64  # 1/64 of a cell radius; the dish is at most 400 units wide
 LOCAL_SCALE = 256
