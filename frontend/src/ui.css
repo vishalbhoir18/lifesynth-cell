@@ -414,3 +414,36 @@ body.booting .boot-float.show { opacity: 1; visibility: visible; transform: tran
   .tabs button span { display: none; }
   .tabs button { padding: 6px 9px; }
 }
+/* Phones: the bar takes two rows and grows from 56px to 88px.
+   Row 1: the tabs, then the engine status. Row 2: the day, then the time controls, with help at the
+   right edge so its menu still opens on screen. The clock's parts join the bar's rows (display: contents)
+   and the empty ::after box is the line break. */
+@media (max-width: 690px) {
+  #topbar { height: 88px; flex-wrap: wrap; align-content: center; gap: 3px 8px; padding: 0 10px; } /* 3px on each side of the break line */
+  #topbar::after { content: ""; order: 1; flex-basis: 100%; height: 0; }
+  .brand { display: none; }
+  .tabs button { height: 33px; }
+  .clock { display: contents; }
+  #status { flex: none; margin-left: auto; }
+  /* The badges and the day chip start from zero width and grow to fit, so a row never wraps:
+     on a very narrow screen they shorten (ellipsis) before any control is pushed out. */
+  .clock .badge, .daychip { flex: 1 1 0; min-width: 0; max-width: max-content; }
+  .clock .badge, .daychip, #clock-day { overflow: hidden; text-overflow: ellipsis; }
+  body.booting #engine-badge { display: none; } /* the preview badge speaks for the engine until it is live */
+  .daychip, .transport { order: 2; }
+  .transport { margin-left: auto; }
+  /* everything that sits under the bar moves down with it */
+  #right, #toolbar, #labbar, .drawer, .overlay { top: 106px; }
+  #toasts { top: 164px; }
+  .drawer { max-width: calc(100vw - 20px); } /* settings is reachable now, so its drawer must fit too */
+}
+@media (max-width: 400px) {
+  .transport { gap: 4px; }
+  .speed { padding-left: 0; }
+  .speed > .ico { display: none; } /* the select still reads 1×, 8×…, and keeps its label */
+}
+@media (max-width: 340px) {
+  .transport { gap: 3px; }
+  .daychip { padding: 3px 8px; }
+  #day-icon { display: none; } /* room for "Day 1234" next to the controls */
+}
