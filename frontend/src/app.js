@@ -17,9 +17,12 @@ import { Coach, modalOpen, prefs, showShortcuts, showWelcome, Tour } from "./ui/
 import { drawPhylogeny } from "./ui/phylogeny.js";
 import { initTips } from "./ui/tips.js";
 import { toast } from "./ui/toast.js";
+import { decodeShareLink, encodeShareLink } from "./share-link.js";
 
 const REPO_URL = "https://github.com/vishalbhoir18/lifesynth-cell";
+function applyShareLink(app) { if (app._shareApplied) return; app._shareApplied = true; const sel = document.querySelector("#sel-preset"); const seedEl = document.querySelector("#inp-seed"); const link = decodeShareLink(location.search, { presets: [...sel.options].map((o) => o.value), schema: app.info.config }); if (link.preset) sel.value = link.preset; if (link.seed !== null) seedEl.value = link.seed; for (const [name, value] of Object.entries(link.params)) { const input = document.querySelector('[data-param="' + name + '"]'); if (input) { if (input.type === "checkbox") input.checked = !!value; else input.value = value; } app.client.post("/api/config", { [name]: value }); } if (link.preset || link.seed !== null || Object.keys(link.params).length) app.client.post("/api/control", { action: "reset", config: { preset: sel.value, seed: parseInt(seedEl.value, 10) || 0 } }); if (link.warnings.length) toast("Share link: " + link.warnings.join("; "), "warn"); }
 const $ = (s) => document.querySelector(s);
+function copyShareLink(app) { const params = {}; const defaults = {}; for (const p of app.info.config) { defaults[p.name] = p.default ?? p.value; const input = document.querySelector('[data-param="' + p.name + '"]'); if (input) params[p.name] = input.type === "checkbox" ? input.checked : input.value; } const qs = encodeShareLink({ preset: document.querySelector("#sel-preset").value, seed: document.querySelector("#inp-seed").value, engine: app.info.engine || app.info.version, params, defaults }); const url = location.origin + location.pathname + "?" + qs; if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast("Share link copied"), () => toast(url)); else toast(url); }
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ROLE_COLORS = ["#5fd16b", "#4fd1c5", "#ffd166", "#ff6f6f"];
@@ -133,7 +136,7 @@ export class App {
       $("#sel-archetype").innerHTML = info.presets.archetypes
         .map((a) => `<option value="${a.key}">${esc(a.name)} (${a.role})</option>`)
         .join("");
-      this.buildParams(info.config);
+      this.buildParams(info.config); applyShareLink(this);
       renderAbout($("#overlay"), REPO_URL);
       $("#overlay").classList.add("hidden");
       buildLegend($("#legend-body"), info.cell_types, $("#sel-color").value);
@@ -141,7 +144,7 @@ export class App {
       this.updateTipsLabel();
       if (prefs.get("ls.welcome") !== "seen") setTimeout(() => !modalOpen() && showWelcome(this), 900);
     } else {
-      this.buildParams(info.config);
+      this.buildParams(info.config); applyShareLink(this);
     }
     const ro = !!info.readonly;
     $("#transport").classList.toggle("hidden", ro);
@@ -692,7 +695,7 @@ export class App {
         .then(() => this.toast("Added 2,000 units of dissolved nutrients. Watch the algae bloom.", { kind: "success" }))
         .catch((e) => this.toast(e.message, { kind: "error" }));
     $("#btn-topview").onclick = () => this.stage.topView(this.dish.radius);
-    $("#btn-snapshot").onclick = () => this.client.downloadSnapshot();
+    $("#btn-snapshot").onclick = () => this.client.downloadSnapshot(); const shareBtn = document.createElement("button"); shareBtn.textContent = "Copy share link"; shareBtn.onclick = () => copyShareLink(this); document.querySelector("#btn-snapshot").after(shareBtn);
     $("#btn-browser-engine").onclick = () => {
       $("#connect-choice").classList.add("hidden");
       $("#connect-msg").textContent = "Starting the in-browser engine…";
