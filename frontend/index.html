@@ -158,7 +158,19 @@
         <button id="btn-pulse" data-tip="Add dissolved nutrients (a eutrophication experiment)"><i data-icon="plus"></i>nutrient pulse</button>
         <button id="btn-snapshot" data-tip="Download the whole world as a reproducible snapshot (.npz)"><i data-icon="download"></i>snapshot</button>
       </div>
-      <div id="params"></div>
+      <div>
+      <h3>timeline</h3>
+      <label class="row">snapshot
+        <input id="timeline-slider" type="range" min="0" max="0" step="1" value="0" disabled />
+      </label>
+      <p id="timeline-label" class="muted small">Recording snapshots as the world runs.</p>
+      <div class="drawer-actions">
+        <button id="btn-rewind" class="btn" disabled>rewind</button>
+        <button id="btn-fork" class="btn" disabled>fork with new seed</button>
+        <button id="btn-export-history" class="btn">export history</button>
+      </div>
+    </div>
+    <div id="params"></div>
     </div>
 
     <div id="overlay" class="overlay hidden"></div>
