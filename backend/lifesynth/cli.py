@@ -43,6 +43,54 @@ def cmd_serve(args) -> None:
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
 
 
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
+
+
+def _nonnegative_int(value: str) -> int:
+    number = int(value)
+    if number < 0:
+        raise argparse.ArgumentTypeError("must be at least 0")
+    return number
+
+
+def _seed_list(value: str) -> list[int]:
+    from .replicate import parse_seeds
+
+    try:
+        return parse_seeds(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
+def cmd_replicate(args) -> int:
+    from types import SimpleNamespace
+
+    from .replicate import run_replicates
+
+    treatment = _config(args)
+    control = None
+    if args.control:
+        control_args = SimpleNamespace(**vars(args))
+        control_args.config = args.control
+        control = _config(control_args)
+    if args.stats_interval is not None:
+        treatment.stats_interval = args.stats_interval
+        if control is not None:
+            control.stats_interval = args.stats_interval
+    return run_replicates(
+        seeds=args.seeds,
+        ticks=args.ticks,
+        jobs=args.jobs,
+        out=Path(args.out),
+        treatment=treatment,
+        control=control,
+    )
+
+
 def cmd_run(args) -> None:
     from .world import World
 
@@ -96,7 +144,7 @@ def cmd_export_archetypes(args) -> None:
     print(f"wrote {args.out}")
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="lifesynth", description="Lifesynth Cell artificial-life lab")
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -125,6 +173,20 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("--quiet", action="store_true")
     r.set_defaults(fn=cmd_run)
 
+    rep = sub.add_parser(
+        "replicate", help="run seeds in parallel and write summary statistics"
+    )
+    rep.add_argument("--config", help="treatment config file (JSON or TOML)")
+    rep.add_argument("--control", help="paired control config file (JSON or TOML)")
+    rep.add_argument("--preset", choices=["ecosystem", "primordial", "predator_prey"])
+    rep.add_argument("--set", action="append", metavar="KEY=VALUE", help="override any parameter")
+    rep.add_argument("--seeds", required=True, type=_seed_list, help="for example 1..20 or 1,3,5")
+    rep.add_argument("--ticks", type=_nonnegative_int, default=10000)
+    rep.add_argument("--jobs", type=_positive_int, default=os.cpu_count() or 1)
+    rep.add_argument("--stats-interval", type=_positive_int, help="history sample interval in ticks")
+    rep.add_argument("--out", default="results", help="output directory")
+    rep.set_defaults(fn=cmd_replicate)
+
     b = sub.add_parser("bench", help="measure simulation speed")
     world_args(b)
     b.add_argument("--ticks", type=int, default=2000)
@@ -135,7 +197,7 @@ def main(argv: list[str] | None = None) -> None:
     e.set_defaults(fn=cmd_export_archetypes)
 
     args = p.parse_args(argv)
-    args.fn(args)
+    return args.fn(args) or 0
 
 
 if __name__ == "__main__":
