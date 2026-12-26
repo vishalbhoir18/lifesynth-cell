@@ -47,6 +47,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import __version__, api
 from .config import WorldConfig
+from .history import RunHistory
 from .lenia import Lab
 from .protocol import lab_frame, world_frame
 from .world import World
@@ -59,6 +60,8 @@ class SimulationHost:
     def __init__(self, config: WorldConfig | None = None, world: World | None = None, tps: float = 30.0,
                  frame_hz: float = 20.0, readonly: bool = False) -> None:
         self.world = world or World(config or WorldConfig())
+        self.history = RunHistory()
+        self.history.reset(self.world)
         self.base_tps = float(tps)
         self.frame_hz = float(frame_hz)
         self.readonly = readonly
@@ -133,6 +136,7 @@ class SimulationHost:
                     while time.perf_counter() < deadline:
                         t0 = time.perf_counter()
                         self.world.step()
+                        self.history.record(self.world)
                         step_time += time.perf_counter() - t0
                         steps_since += 1
                 else:
@@ -143,6 +147,7 @@ class SimulationHost:
                     for _ in range(n):
                         t0 = time.perf_counter()
                         self.world.step()
+                        self.history.record(self.world)
                         step_time += time.perf_counter() - t0
                         steps_since += 1
             now = time.perf_counter()
@@ -167,6 +172,7 @@ class SimulationHost:
             self.paused = not self.paused
         elif action == "step":
             self.world.step(int(value or 1))
+            self.history.record(self.world)
         elif action == "speed":
             v = float(value)
             if v not in SPEEDS:
@@ -175,10 +181,22 @@ class SimulationHost:
         elif action == "reset":
             cfg = WorldConfig.from_dict({**self.world.cfg.to_dict(), **(config or {})})
             self.world = World(cfg)
+            self.history.reset(self.world)
+        elif action in ("rewind", "fork"):
+            if value is None:
+                raise ValueError(f"{action} needs a snapshot tick")
+            if action == "rewind":
+                self.world = self.history.rewind(int(value))
+            else:
+                seed = (config or {}).get("seed")
+                self.world = self.history.fork(
+                    int(value), None if seed is None else int(seed)
+                )
         else:
             raise ValueError(f"unknown action '{action}'")
         self._publish()
-        return {"paused": self.paused, "speed": self.speed, "tick": self.world.tick}
+        return {"paused": self.paused, "speed": self.speed, "tick": self.world.tick,
+                "timeline": self.history.info(self.world)}
 
 
 def _default_static() -> Path | None:
@@ -228,8 +246,9 @@ def create_app(host: SimulationHost | None = None, static_dir: Path | None = Non
     @app.get("/api/state")
     async def state():
         summary = await on_sim(api.summary)
+        timeline = await on_sim(lambda w: host.history.info(w))
         return {"paused": host.paused, "speed": host.speed, "metrics": host.metrics, "readonly": host.readonly,
-                **summary}
+                "timeline": timeline, **summary}
 
     @app.post("/api/control")
     async def control(payload: dict):
@@ -269,6 +288,20 @@ def create_app(host: SimulationHost | None = None, static_dir: Path | None = Non
     @app.get("/api/phylogeny")
     async def phylogeny(min_peak: int = 3):
         return await on_sim(lambda w: api.phylogeny(w, min_peak=min_peak))
+
+    @app.get("/api/timeline")
+    async def timeline():
+        return await on_sim(lambda w: host.history.info(w))
+
+    @app.get("/api/timeline/export")
+    async def timeline_export():
+        data = await on_sim(lambda w: host.history.export_json())
+        return Response(
+            data,
+            media_type="application/json",
+            headers={"Content-Disposition":
+                     'attachment; filename="lifesynth-history.json"'},
+        )
 
     @app.get("/api/history")
     async def history(since: int = -1, limit: int = 2000):
@@ -328,6 +361,7 @@ def create_app(host: SimulationHost | None = None, static_dir: Path | None = Non
 
         def swap(_w: World) -> dict:
             host.world = world
+            host.history.reset(host.world)
             host._publish()
             return {"tick": world.tick, "population": len(world.orgs)}
 

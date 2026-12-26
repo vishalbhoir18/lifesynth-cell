@@ -45,6 +45,7 @@ def hello_json():
 
 def step(n):
     host.world.step(int(n))
+    host.history.record(host.world)
 
 def frame(tps, step_ms):
     host.seq += 1
@@ -66,7 +67,9 @@ def request(method, path, body_json):
     w = host.world
     try:
         if p == "/api/info": out = {**api.describe(w), "readonly": False}
-        elif p == "/api/state": out = {"paused": host.paused, "speed": host.speed, **api.summary(w)}
+        elif p == "/api/state": out = {"paused": host.paused, "speed": host.speed, "timeline": host.history.info(w), **api.summary(w)}
+        elif p == "/api/timeline": out = host.history.info(w)
+        elif p == "/api/timeline/export": out = host.history.export()
         elif p == "/api/history": out = api.history(w, int(q.get("since", -1)), int(q.get("limit", 2000)))
         elif p == "/api/events": out = api.events(w, int(q.get("since", 0)))
         elif p == "/api/phylogeny": out = api.phylogeny(w, int(q.get("min_peak", 3)))

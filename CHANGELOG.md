@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Timeline rewind and fork: both engines keep a bounded snapshot history
+  (every 120 ticks, up to 90 snapshots). The settings drawer can rewind to
+  a snapshot, fork it under a new seed, or export the recorded history as
+  JSON. Rewinding replays exactly because snapshots include generator state.
 - Contributor setup: a dev container for GitHub Codespaces, pre-commit hooks that run CI's Ruff check,
   `CODEOWNERS`, `GOVERNANCE.md` (how decisions are made, a science advisory group, what a biology change
   must include, and credit as release authors in `CITATION.cff`), and a reworked `CONTRIBUTING.md` with a

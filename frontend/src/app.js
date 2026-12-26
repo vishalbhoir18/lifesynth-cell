@@ -115,6 +115,7 @@ export class App {
     };
     requestAnimationFrame(loop);
     setInterval(() => this.pollHistory(), 2000);
+    setInterval(() => this.pollTimeline(), 2000);
     setInterval(() => this.pollEvents(), 2500);
     setInterval(() => this.pollInspector(), 700);
     setInterval(() => this.pollSpecies(), 5000);
@@ -360,6 +361,45 @@ export class App {
     } finally {
       this.historyInFlight = false;
     }
+  }
+
+  async pollTimeline() {
+    if (!this.info || document.hidden || this.timelineInFlight) return;
+    this.timelineInFlight = true;
+    try {
+      this.updateTimeline(await this.client.get("/api/timeline"));
+    } catch {
+      /* server busy or offline */
+    } finally {
+      this.timelineInFlight = false;
+    }
+  }
+
+  updateTimeline(timeline) {
+    const slider = $("#timeline-slider");
+    if (!slider || !timeline) return;
+    const snapshots = timeline.snapshots || [];
+    this.timelineSnapshots = snapshots;
+    const selected = slider.dataset.touched ? snapshots[Number(slider.value)]?.tick : undefined;
+    slider.max = String(Math.max(0, snapshots.length - 1));
+    slider.disabled = snapshots.length < 2;
+    $("#btn-rewind").disabled = snapshots.length < 2;
+    $("#btn-fork").disabled = snapshots.length < 2;
+    if (document.activeElement !== slider) {
+      const keep = snapshots.findIndex((item) => item.tick === selected);
+      slider.value = String(keep >= 0 ? keep : snapshots.length - 1);
+    }
+    this.showTimelineSelection();
+  }
+
+  showTimelineSelection() {
+    const slider = $("#timeline-slider");
+    const label = $("#timeline-label");
+    const item = this.timelineSnapshots?.[Number(slider?.value)];
+    if (!label) return;
+    label.textContent = item
+      ? `tick ${item.tick} · ${item.population} organisms · biomass ${item.biomass}`
+      : "Recording snapshots as the world runs.";
   }
 
   async pollSpecies() {
@@ -809,6 +849,43 @@ export class App {
       };
     });
     const control = (body) => this.client.post("/api/control", body).catch((e) => this.toast(e.message, { kind: "error" }));
+    const selectedTick = () =>
+      this.timelineSnapshots?.[Number($("#timeline-slider").value)]?.tick;
+    $("#timeline-slider").oninput = (e) => { e.target.dataset.touched = "1"; this.showTimelineSelection(); };
+    $("#btn-rewind").onclick = async () => {
+      const tick = selectedTick();
+      if (tick === undefined) return;
+      const result = await control({ action: "rewind", value: tick });
+      if (result?.timeline) this.updateTimeline(result.timeline);
+      this.toast(`Rewound to tick ${tick}`);
+    };
+    $("#btn-fork").onclick = async () => {
+      const tick = selectedTick();
+      if (tick === undefined) return;
+      const seed = Math.floor(Math.random() * 2 ** 32);
+      const result = await control({
+        action: "fork",
+        value: tick,
+        config: { seed },
+      });
+      if (result?.timeline) this.updateTimeline(result.timeline);
+      this.toast(`Forked tick ${tick} with seed ${seed}`);
+    };
+    $("#btn-export-history").onclick = async () => {
+      try {
+        const data = await this.client.get("/api/timeline/export");
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(data)], { type: "application/json" }),
+        );
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "lifesynth-history.json";
+        link.click();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        this.toast(e.message, { kind: "error" });
+      }
+    };
     $("#btn-play").onclick = () => control({ action: "toggle" });
     $("#btn-step").onclick = () => control({ action: "step", value: 1 });
     $("#sel-speed").onchange = (e) => control({ action: "speed", value: Number(e.target.value) });

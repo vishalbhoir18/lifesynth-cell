@@ -145,3 +145,14 @@ fold changes, the time series and the ecological multipliers. `POST /api/vcell/r
 the multipliers off-thread, then spawns the engineered organisms and their controls on the
 simulation thread. Each organism stores `strain` and `vmult` (6 floats), which children inherit
 and which scale photosynthesis, digestion, motility, storage, growth speed and photo-damage.
+
+## Timeline rewind and fork
+
+`SimulationHost` owns a `RunHistory` in both the server and the in browser
+engine. It records a whole world snapshot every 120 ticks and keeps at most
+90, so memory stays bounded while roughly the last 10,800 ticks remain
+available. Snapshots use the same pickle free format as save and load and
+include the random generator state. Rewinding therefore replays the same
+future exactly, while forking restores the snapshot and replaces the seed
+so the branch diverges. The timeline endpoints expose snapshot metadata and
+a JSON export containing the encoded snapshots.
