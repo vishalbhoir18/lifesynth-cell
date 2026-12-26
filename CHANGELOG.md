@@ -6,6 +6,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- A `lifesynth replicate` command that runs seeds in parallel worker processes and writes per seed summary statistics plus mean and sample standard deviation timeseries, with paired control deltas and explicit failed seed reporting.
 - Contributor setup: a dev container for GitHub Codespaces, pre-commit hooks that run CI's Ruff check,
   `CODEOWNERS`, `GOVERNANCE.md` (how decisions are made, a science advisory group, what a biology change
   must include, and credit as release authors in `CITATION.cff`), and a reworked `CONTRIBUTING.md` with a
