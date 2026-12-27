@@ -5,6 +5,18 @@ import { CELL_MODELS } from "./models.js";
 
 const tmpColor = new THREE.Color();
 
+// Viridis: a perceptually uniform sequential scale. Unlike the old red-to-green
+// ramp it stays ordered under every colour-vision deficiency and in greyscale,
+// because brightness rises monotonically with the value.
+const VIRIDIS = ["#440154", "#482878", "#3F4788", "#31688E", "#26828E",
+  "#1F9E89", "#35B779", "#6ECE58", "#B5DE2B", "#FDE725"].map((c) => new THREE.Color(c));
+
+function viridis(t, out) {
+  const x = Math.min(1, Math.max(0, t)) * (VIRIDIS.length - 1);
+  const i = Math.min(VIRIDIS.length - 2, Math.floor(x));
+  return out.copy(VIRIDIS[i]).lerp(VIRIDIS[i + 1], x - i);
+}
+
 function bodyMaterial(uniforms) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.05 });
   mat.onBeforeCompile = (shader) => {
@@ -240,7 +252,7 @@ export class OrganismRenderer {
         const i = list[k];
         const j = frame.cell_org[i];
         if (this.colorMode === "lineage") tmpColor.setHSL(C[i * 6 + 5], 0.75, 0.55);
-        else if (this.colorMode === "energy") tmpColor.setHSL(0.33 * O[j * 7 + 3], 0.85, 0.5);
+        else if (this.colorMode === "energy") viridis(O[j * 7 + 3], tmpColor);
         else if (this.colorMode === "strain") {
           const sc = frame.org_strain ? this.strainColors.get(frame.org_strain[j]) : null;
           if (sc) tmpColor.copy(sc).multiplyScalar(1.6);

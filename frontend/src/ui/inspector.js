@@ -2,7 +2,8 @@
 import { icon } from "./icons.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const ROLE_COLORS = { autotroph: "#5fd16b", herbivore: "#4fd1c5", omnivore: "#ffd166", carnivore: "#ff6f6f" };
+// Same Okabe-Ito role palette as the charts in app.js.
+const ROLE_COLORS = { autotroph: "#009E73", herbivore: "#56B4E9", omnivore: "#F0E442", carnivore: "#D55E00" };
 const ROLE_LABEL = { autotroph: "producer", herbivore: "herbivore", omnivore: "omnivore", carnivore: "carnivore" };
 const ROLE_SENTENCE = {
   autotroph: "makes its own food from light (photosynthesis)",

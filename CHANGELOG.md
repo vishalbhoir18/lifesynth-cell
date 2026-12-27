@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Colour-blind-safe colours**: chart and legend series use the Okabe-Ito palette
+  (Wong 2011) with a hatch pattern and shape symbol per series, cell-type colours
+  follow the same palette, and the energy colour mode uses the viridis scale
+  (dark purple = starving, bright yellow = well fed) instead of red-to-green, so
+  no information is shown by colour alone (WCAG 2.2, 1.4.1).
+
 ## [0.2.0] - 2026-12-27
 Phase 1: biology fixes that a reviewer would catch, a faster first minute in the web app, and an easier path
 for contributors. Settings that reproduce v0.1.0 exactly are in `config.LEGACY_V0_1`, and snapshots saved by

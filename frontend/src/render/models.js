@@ -95,8 +95,8 @@ function bake(root) {
 // Simple stand-ins so the app still works if the .glb files are missing.
 function fallback(name) {
   const colors = {
-    protocyte: 0xe8c48a, photocyte: 0x5fd16b, flagellocyte: 0x4fd1c5, phagocyte: 0xff6fa3,
-    oculocyte: 0x6aa8ff, spinocyte: 0xb07cff, lipocyte: 0xffd166, algae: 0x58c84a, detritus: 0x8a3b2a,
+    protocyte: 0xE69F00, photocyte: 0x009E73, flagellocyte: 0x56B4E9, phagocyte: 0xCC79A7,
+    oculocyte: 0x0072B2, spinocyte: 0xD55E00, lipocyte: 0xF0E442, algae: 0x58c84a, detritus: 0x8a3b2a,
   };
   if (name === "petri_dish") {
     const glass = new THREE.TorusGeometry(1.0, 0.006, 6, 160).rotateX(Math.PI / 2);

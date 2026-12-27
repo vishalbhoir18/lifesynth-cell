@@ -12,15 +12,22 @@ const FUNCTION = {
 const MODE_NOTE = {
   type: "Glowing membranes show the <b>cell type</b>:",
   lineage: "Membranes now show <b>family</b>: relatives share a colour. Organelles still show cell type:",
-  energy: "Membranes now show <b>energy</b>: red = starving, green = well fed. Organelles show cell type:",
+  energy: "Membranes now show <b>energy</b> on a dark-to-bright scale: dark purple = starving, bright yellow = well fed. Organelles show cell type:",
   strain: "Membranes now show <b>Gene Lab strains</b>: <span style='color:#ff6fb0'>pink = engineered</span>, <span style='color:#5fe8dc'>cyan = unmodified control</span>. Cell types:",
 };
 
 const attr = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// One shape per cell type, matching the chart legend symbols in charts.js, so
+// no entry is identified by colour alone. Each type also has its own 3D shape.
+const SYMBOL = {
+  protocyte: "\u25CF", photocyte: "\u25B2", flagellocyte: "\u25A0", phagocyte: "\u25C6",
+  oculocyte: "\u2605", spinocyte: "\u271A", lipocyte: "\u25BC",
+};
+
 export function buildLegend(host, cellTypes, mode = "type") {
   const cells = cellTypes
-    .map((c) => `<li data-tip="${attr(`${c.name}: ${c.role}. Real-world analogue: ${c.analogue}.`)}"><span class="sw" style="--c:${c.color}"></span><b>${attr(c.name)}</b><span>${FUNCTION[c.key] || ""}</span></li>`)
+    .map((c) => `<li data-tip="${attr(`${c.name}: ${c.role}. Real-world analogue: ${c.analogue}.`)}"><span class="sw" style="--c:${c.color}"></span><b><span aria-hidden="true" style="color:${c.color}">${SYMBOL[c.key] || ""}</span> ${attr(c.name)}</b><span>${FUNCTION[c.key] || ""}</span></li>`)
     .join("");
   host.innerHTML = `
     <p class="legend-note">${MODE_NOTE[mode] || MODE_NOTE.type}</p>

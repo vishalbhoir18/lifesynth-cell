@@ -33,37 +33,41 @@ class CellType:
     defense: float = 0.0  # spines that punish attackers
     storage: float = 0.0  # extra energy-reserve capacity (lipid droplets)
     upkeep: float = 1.0  # relative maintenance cost (Kleiber-scaled per organism)
+    # Okabe-Ito colour-blind-safe palette (Wong 2011), one hue per type;
+    # each type also has its own 3D shape and legend symbol, so colour is
+    # never the only cue. Keep in step with the fallback colours in
+    # frontend/src/render/models.js.
     color: str = "#ffffff"
 
 
 CELL_TYPES: list[CellType] = [
     CellType(
         0, "protocyte", "Protocyte", "Undifferentiated generalist: weak photosynthesis, swimming and feeding",
-        "Chlamydomonas-like ancestral unicell", photo=0.15, motor=0.32, feed=0.32, upkeep=1.0, color="#e8c48a",
+        "Chlamydomonas-like ancestral unicell", photo=0.15, motor=0.32, feed=0.32, upkeep=1.0, color="#E69F00",
     ),
     CellType(
         1, "photocyte", "Photocyte", "Photosynthesis: fixes dissolved nutrients into biomass using light",
-        "Chloroplast-rich somatic cell (Volvox)", photo=1.0, upkeep=0.6, color="#5fd16b",
+        "Chloroplast-rich somatic cell (Volvox)", photo=1.0, upkeep=0.6, color="#009E73",
     ),
     CellType(
         2, "flagellocyte", "Flagellocyte", "Locomotion: beats a flagellum to swim at low Reynolds number",
-        "Flagellated somatic cell / choanocyte", motor=1.0, upkeep=1.1, color="#4fd1c5",
+        "Flagellated somatic cell / choanocyte", motor=1.0, upkeep=1.1, color="#56B4E9",
     ),
     CellType(
         3, "phagocyte", "Phagocyte", "Feeding: engulfs food particles and bites other organisms",
-        "Cytostome / phagocytic cell", feed=1.0, upkeep=1.0, color="#ff6fa3",
+        "Cytostome / phagocytic cell", feed=1.0, upkeep=1.0, color="#CC79A7",
     ),
     CellType(
         4, "oculocyte", "Oculocyte", "Sensing: eyespot and chemoreceptors extend perception range",
-        "Euglena stigma (eyespot) + chemoreceptors", sense=1.0, upkeep=1.3, color="#6aa8ff",
+        "Euglena stigma (eyespot) + chemoreceptors", sense=1.0, upkeep=1.3, color="#0072B2",
     ),
     CellType(
         5, "spinocyte", "Spinocyte", "Defence: spines damage attackers and blunt predation",
-        "Spines / extrusomes (e.g. trichocysts)", defense=1.0, upkeep=1.25, color="#b07cff",
+        "Spines / extrusomes (e.g. trichocysts)", defense=1.0, upkeep=1.25, color="#D55E00",
     ),
     CellType(
         6, "lipocyte", "Lipocyte", "Storage: lipid droplets enlarge the energy reserve",
-        "Lipid-storing cell (adipocyte analogue)", storage=1.0, upkeep=0.45, color="#ffd166",
+        "Lipid-storing cell (adipocyte analogue)", storage=1.0, upkeep=0.45, color="#F0E442",
     ),
 ]
 

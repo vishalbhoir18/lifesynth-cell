@@ -24,7 +24,10 @@ const REPO_URL = "https://github.com/vishalbhoir18/lifesynth-cell";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const ROLE_COLORS = ["#5fd16b", "#4fd1c5", "#ffd166", "#ff6f6f"];
+// Okabe-Ito colour-blind-safe palette (Wong 2011): bluish green, sky blue,
+// yellow, vermillion. Green/red alone would merge for deuteranopia, so each
+// series also carries a hatch pattern and legend symbol (charts.js).
+const ROLE_COLORS = ["#009E73", "#56B4E9", "#F0E442", "#D55E00"];
 const ROLE_NAMES = ["producer", "herbivore", "omnivore", "carnivore"];
 const TABS = ["ecosystem", "genelab", "lab", "tree", "about"];
 // Sections that need the engine; opening one during start-up waits until the dish is live.
@@ -387,15 +390,15 @@ export class App {
       { name: "carnivores", color: ROLE_COLORS[3], values: col("carnivores") },
     ], { stacked: true, xLabel });
     drawChart($("#chart-diversity"), xs, [
-      { name: "species alive", color: "#b07cff", values: col("species") },
-      { name: "mean cells/organism", color: "#ffd166", values: col("mean_cells"), axis: "right" },
-      { name: "largest body", color: "#ff9f5a", values: col("max_cells"), axis: "right", dash: true },
+      { name: "species alive", color: "#CC79A7", values: col("species") },
+      { name: "mean cells/organism", color: "#F0E442", values: col("mean_cells"), axis: "right", dash: [6, 3] },
+      { name: "largest body", color: "#56B4E9", values: col("max_cells"), axis: "right", dash: [2, 3] },
     ], { xLabel });
     drawChart($("#chart-biomass"), xs, [
-      { name: "dissolved", color: "#1f6f8b", values: col("nutrient_biomass") },
-      { name: "algae", color: "#5fd16b", values: col("algae_biomass") },
-      { name: "detritus", color: "#a0523d", values: col("meat_biomass") },
-      { name: "organisms", color: "#ff6fa3", values: col("organism_biomass") },
+      { name: "dissolved", color: "#0072B2", values: col("nutrient_biomass"), patternInk: "rgba(255,255,255,0.5)" },
+      { name: "algae", color: "#009E73", values: col("algae_biomass"), patternInk: "rgba(255,255,255,0.5)" },
+      { name: "detritus", color: "#E69F00", values: col("meat_biomass") },
+      { name: "organisms", color: "#CC79A7", values: col("organism_biomass") },
     ], { stacked: true, normalise: true, xLabel });
     const types = this.info.cell_types;
     drawChart($("#chart-celltypes"), xs, types.map((t, i) => ({

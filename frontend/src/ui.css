@@ -125,10 +125,10 @@ li.predation .e-ico { color: #ff6f6f; }
 .hc-name { display: block; font-style: italic; font-size: 13px; color: #fff; margin-bottom: 3px; }
 .hc-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
 .role { font-size: 10.5px; padding: 0 7px; border-radius: 99px; border: 1px solid currentColor; }
-.role.producer { color: #5fd16b; }
-.role.herbivore { color: #4fd1c5; }
-.role.omnivore { color: var(--gold); }
-.role.carnivore { color: #ff6f6f; }
+.role.producer { color: #009E73; }
+.role.herbivore { color: #56B4E9; }
+.role.omnivore { color: #F0E442; }
+.role.carnivore { color: #D55E00; }
 .eng { color: #ff6fb0; }
 .hc-bars { display: grid; grid-template-columns: 44px 1fr; gap: 4px 6px; align-items: center; font-size: 10.5px; color: var(--muted); }
 .hc-bars i { height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; display: block; }
